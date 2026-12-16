@@ -16,13 +16,9 @@
                <div class="col-sm-6 col-lg-2">
                   <div class="ftit">Quick Links</div>
                   <ul class="flinks ps-0">
-                     <li><a href="/"><i class="fas fa-chevron-right"></i>Home</a></li>
-                     <li><a href="/about"><i class="fas fa-chevron-right"></i>About Us</a></li>
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Our Menu</a></li>
-                     <li><a href="/chefs"><i class="fas fa-chevron-right"></i>Our Chefs</a></li>
-                     <li><a href="/reservation"><i class="fas fa-chevron-right"></i>Reservation</a></li>
-                     <li><a href="/reviews"><i class="fas fa-chevron-right"></i>Reviews</a></li>
-                     <li><a href="/contact"><i class="fas fa-chevron-right"></i>Contact</a></li>
+                     <% (typeof navPages !== 'undefined' ? navPages : []).forEach(p => { %>
+                        <li><a href="<%= p.slug === 'home' ? '/' : '/' + p.slug %>"><i class="fas fa-chevron-right"></i><%= p.nav_label %></a></li>
+                     <% }) %>
                   </ul>
                </div>
                <div class="col-sm-6 col-lg-2">

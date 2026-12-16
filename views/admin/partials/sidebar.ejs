@@ -85,6 +85,36 @@
                     <p>Użytkownicy i role</p>
                   </a>
                 </li>
+
+                <!-- SEKCJA: EDYCJA PODSTRON I LAYOUTU (Tylko Wlasciciel) -->
+                <li class="nav-header text-uppercase text-secondary fs-7 mt-3 d-flex justify-content-between align-items-center">
+                  <span>Podstrony i Layout</span>
+                  <small class="text-muted fw-normal" style="font-size:0.65rem;">przeciągnij</small>
+                </li>
+                <% const pageIcons = { home: 'bi-house', about: 'bi-info-circle', menu: 'bi-journal-text', chefs: 'bi-person-badge', reservation: 'bi-calendar2-check', reviews: 'bi-chat-quote', contact: 'bi-telephone' }; %>
+                <li class="nav-item">
+                  <ul id="sortable-pages-menu" class="nav flex-column list-unstyled mb-0">
+                    <% (typeof adminPages !== 'undefined' ? adminPages : []).forEach(p => { %>
+                      <li class="nav-item sortable-page-item d-flex align-items-center pe-2 <%= p.is_visible === 0 ? 'opacity-50' : '' %>"
+                          data-slug="<%= p.slug %>"
+                          draggable="true">
+                        <span class="drag-handle px-2 text-secondary" style="cursor:grab;" title="Przeciągnij, aby zmienić kolejność">
+                          <i class="bi bi-grip-vertical"></i>
+                        </span>
+                        <a href="/admin/pages/<%= p.slug %>" class="nav-link flex-grow-1 ps-1 <%= activeTab === 'page-' + p.slug ? 'active bg-danger text-white' : '' %>">
+                          <i class="nav-icon bi <%= pageIcons[p.slug] || 'bi-file-earmark' %>"></i>
+                          <p><%= p.nav_label %></p>
+                        </a>
+                        <button type="button"
+                                class="btn btn-sm border-0 p-1 ms-1 toggle-page-vis"
+                                data-slug="<%= p.slug %>"
+                                title="<%= p.is_visible === 1 ? 'Widoczna na stronie (kliknij, aby ukryć)' : 'Ukryta na stronie (kliknij, aby włączyć)' %>">
+                          <i class="bi <%= p.is_visible === 1 ? 'bi-toggle-on text-success fs-5' : 'bi-toggle-off text-secondary fs-5' %>"></i>
+                        </button>
+                      </li>
+                    <% }) %>
+                  </ul>
+                </li>
               <% } %>
 
               <li class="nav-header mt-4"></li>
@@ -98,3 +128,63 @@
           </nav>
         </div>
       </aside>
+
+      <% if (currentUser && currentUser.role === 'owner') { %>
+      <script>
+        (function() {
+          const list = document.getElementById('sortable-pages-menu');
+          if (!list) return;
+
+          // Przelaczanie widocznosci zakladki przyciskiem przy kafelku
+          list.querySelectorAll('.toggle-page-vis').forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              const slug = this.dataset.slug;
+              const res = await fetch('/admin/pages/' + encodeURIComponent(slug) + '/toggle', { method: 'POST' });
+              const data = await res.json();
+              if (data.ok) {
+                const li = this.closest('.sortable-page-item');
+                const icon = this.querySelector('i');
+                if (data.is_visible === 1) {
+                  li.classList.remove('opacity-50');
+                  icon.className = 'bi bi-toggle-on text-success fs-5';
+                  this.title = 'Widoczna na stronie (kliknij, aby ukryć)';
+                } else {
+                  li.classList.add('opacity-50');
+                  icon.className = 'bi bi-toggle-off text-secondary fs-5';
+                  this.title = 'Ukryta na stronie (kliknij, aby włączyć)';
+                }
+              }
+            });
+          });
+
+          // Drag & Drop zmiany kolejnosci zakladek
+          let draggedItem = null;
+          list.querySelectorAll('.sortable-page-item').forEach(item => {
+            item.addEventListener('dragstart', function(e) {
+              draggedItem = this;
+              this.classList.add('bg-dark');
+              e.dataTransfer.effectAllowed = 'move';
+            });
+            item.addEventListener('dragend', async function() {
+              this.classList.remove('bg-dark');
+              draggedItem = null;
+              const order = Array.from(list.querySelectorAll('.sortable-page-item')).map(el => el.dataset.slug);
+              await fetch('/admin/pages/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ order })
+              });
+            });
+            item.addEventListener('dragover', function(e) {
+              e.preventDefault();
+              if (!draggedItem || draggedItem === this) return;
+              const rect = this.getBoundingClientRect();
+              const next = (e.clientY - rect.top) / rect.height > 0.5;
+              list.insertBefore(draggedItem, next ? this.nextSibling : this);
+            });
+          });
+        })();
+      </script>
+      <% } %>

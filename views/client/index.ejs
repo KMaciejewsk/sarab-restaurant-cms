@@ -9,10 +9,10 @@
          <div class="col-lg-6">
             <div class="hbadge">
                <div class="hbi"><i class="fas fa-star"></i></div>
-               <span>#1 Rated Fast Food Restaurant in New York</span>
+               <span><%= (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : '#1 Rated Fast Food Restaurant in New York' %></span>
             </div>
-            <h1 class="htitle">Delicious <span class="hl">Fast Food</span><br/>for Every Moment</h1>
-            <p class="hdesc">Experience bold flavors crafted from premium ingredients. From crispy burgers to gourmet pizzas - every bite is an adventure worth savoring.</p>
+            <h1 class="htitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Delicious Fast Food for Every Moment' %></h1>
+            <p class="hdesc"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_description) ? pageConfig.section_description : 'Experience bold flavors crafted from premium ingredients. From crispy burgers to gourmet pizzas - every bite is an adventure worth savoring.' %></p>
             <div class="d-flex flex-wrap gap-3 mb-2">
                <a href="/menu" class="btn-red"><i class="fas fa-utensils"></i>Explore Menu</a>
                <a href="https://www.youtube.com/watch?v=RXv_uIN6e-Y" class="magnific_popup btn-play popup-youtube">
@@ -69,14 +69,14 @@
 <section id="category">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl">What We Offer</span>
-         <h2 class="stitle">Browse by <span>Category</span></h2>
+         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'What We Offer' %></span>
+         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Browse by Category' %></h2>
          <div class="sline"></div>
          <p class="sdesc mx-auto" style="max-width:480px;">From sizzling burgers to exotic world cuisines - find your favourite in our menu</p>
       </div>
       <div class="row g-3 justify-content-center">
          <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="0">
-            <div class="catcard active" data-filter="all">
+            <div class="catcard active" data-filter="all" data-href="/menu" style="cursor:pointer;">
                <img class="catimg" src="/img/category/1.jpg" alt="All"/>
                <div class="catnm">All Items</div>
                <div class="catct"><%= dishes.length %> items</div>
@@ -84,7 +84,7 @@
          </div>
          <% categories.forEach((cat, idx) => { %>
             <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="<%= (idx + 1) * 70 %>">
-               <div class="catcard" data-filter="<%= cat.slug %>">
+               <div class="catcard" data-filter="<%= cat.slug %>" data-href="/menu?category=<%= cat.slug %>" style="cursor:pointer;">
                   <img class="catimg" src="<%= cat.image %>" alt="<%= cat.name %>"/>
                   <div class="catnm"><%= cat.name %></div>
                   <div class="catct"><%= cat.item_count_label %></div>

@@ -1,11 +1,12 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: 'Meet Our Culinary Masters', subtitle: 'The Team Behind The Flavor', breadcrumb: 'Chefs' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Meet Our Culinary Masters', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'The Team Behind The Flavor' }) %>
 
+<% if (typeof info === 'undefined' || info.chefs_show_grid !== '0') { %>
 <section id="chefs">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl">The Culinary Team</span>
-         <h2 class="stitle">Meet Our Expert <span>Chefs</span></h2>
+         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'The Culinary Team' %></span>
+         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Meet Our Expert Chefs' %></h2>
          <div class="sline"></div>
       </div>
       <div class="row g-4">
@@ -34,13 +35,16 @@
       </div>
    </div>
 </section>
+<% } %>
 
+<% if (typeof info === 'undefined' || info.chefs_show_careers !== '0') { %>
 <div class="py-5 text-center bg-light">
    <div class="container">
-      <h3 class="mb-3">Passionate About Cooking?</h3>
-      <p class="text-muted mb-4">We are always looking for talented chefs and kitchen staff to join our growing family.</p>
-      <a href="/contact" class="btn-red"><i class="fas fa-paper-plane me-1"></i>Contact Careers</a>
+      <h3 class="mb-3"><%= (typeof info !== 'undefined' && info.chefs_careers_title) ? info.chefs_careers_title : 'Passionate About Cooking?' %></h3>
+      <p class="text-muted mb-4"><%= (typeof info !== 'undefined' && info.chefs_careers_desc) ? info.chefs_careers_desc : 'We are always looking for talented chefs and kitchen staff to join our growing family.' %></p>
+      <a href="/contact" class="btn-red"><i class="fas fa-paper-plane me-1"></i><%= (typeof info !== 'undefined' && info.chefs_careers_btn) ? info.chefs_careers_btn : 'Contact Careers' %></a>
    </div>
 </div>
+<% } %>
 
 <%- include('partials/footer') %>

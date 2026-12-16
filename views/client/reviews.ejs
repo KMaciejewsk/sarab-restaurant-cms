@@ -1,12 +1,15 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: 'Customer Reviews & Feedback', subtitle: 'What Our Guests Say', breadcrumb: 'Reviews' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Customer Reviews & Feedback', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'What Our Guests Say' }) %>
 
 <section id="testimonials">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl">What People Say</span>
-         <h2 class="stitle">Our Customers <span>Feedback</span></h2>
+         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'What People Say' %></span>
+         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Our Customers Feedback' %></h2>
          <div class="sline"></div>
+         <% if (typeof pageConfig !== 'undefined' && pageConfig.section_description) { %>
+            <p class="sdesc mx-auto" style="max-width:480px;"><%= pageConfig.section_description %></p>
+         <% } %>
       </div>
       <div class="swiper tesSwiper" data-aos="fade-up">
          <div class="swiper-wrapper">

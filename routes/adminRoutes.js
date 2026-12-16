@@ -67,6 +67,12 @@ router.get('/logout', (req, res) => {
 // Wszystkie trasy ponizej wymagaja zalogowania
 router.use(requireAuth);
 
+// Udostepnienie listy podstron do bocznego menu panelu Wlasciciela
+router.use((req, res, next) => {
+    res.locals.adminPages = db.prepare('SELECT slug, nav_label, is_visible FROM site_pages ORDER BY sort_order ASC').all();
+    next();
+});
+
 // ==========================================
 // PULPIT GLOWNY (DASHBOARD)
 // ==========================================
@@ -361,6 +367,265 @@ router.post('/users/delete/:id', requireOwner, (req, res) => {
     }
     db.prepare('DELETE FROM users WHERE id = ?').run(req.params.id);
     res.redirect('/admin/users');
+});
+
+// ==========================================
+// EDYCJA PODSTRON I NAWIGACJI (Tylko Wlasciciel)
+// ==========================================
+
+// Zmiana kolejnosci zakladek przez Drag & Drop w menu bocznym
+router.post('/pages/reorder', requireOwner, (req, res) => {
+    const order = Array.isArray(req.body.order) ? req.body.order : [];
+    const updateOrder = db.prepare('UPDATE site_pages SET sort_order = ? WHERE slug = ?');
+    const tx = db.transaction((slugs) => {
+        slugs.forEach((slug, idx) => {
+            updateOrder.run(idx + 1, slug);
+        });
+    });
+    tx(order);
+    res.json({ ok: true });
+});
+
+// Szybkie przelaczanie widocznosci zakladki z poziomu menu bocznego
+router.post('/pages/:slug/toggle', requireOwner, (req, res) => {
+    const page = db.prepare('SELECT is_visible FROM site_pages WHERE slug = ?').get(req.params.slug);
+    if (!page) {
+        return res.status(404).json({ ok: false });
+    }
+    const nextVal = page.is_visible === 1 ? 0 : 1;
+    db.prepare('UPDATE site_pages SET is_visible = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?').run(nextVal, req.params.slug);
+    res.json({ ok: true, is_visible: nextVal });
+});
+
+router.get('/pages/:slug', requireOwner, (req, res) => {
+    const page = db.prepare('SELECT * FROM site_pages WHERE slug = ?').get(req.params.slug);
+    if (!page) {
+        return res.status(404).send('Nie znaleziono podstrony.');
+    }
+
+    const extra = { info: getRestaurantInfo() };
+    if (req.params.slug === 'about') {
+        extra.aboutFeatures = db.prepare('SELECT * FROM about_features ORDER BY sort_order ASC, id ASC').all();
+        extra.aboutTimeline = db.prepare('SELECT * FROM about_timeline ORDER BY year ASC, id ASC').all();
+        extra.aboutGallery = db.prepare('SELECT * FROM about_gallery ORDER BY sort_order ASC, id ASC').all();
+    } else if (req.params.slug === 'menu') {
+        extra.dishOfTheDay = db.prepare('SELECT * FROM menu_items WHERE is_dish_of_the_day = 1 AND is_active = 1 LIMIT 1').get()
+            || db.prepare('SELECT * FROM menu_items WHERE is_active = 1 ORDER BY id ASC LIMIT 1').get()
+            || null;
+    } else if (req.params.slug === 'chefs') {
+        extra.allChefs = db.prepare('SELECT * FROM chefs ORDER BY id ASC').all();
+    }
+
+    res.render('admin/pages/edit', {
+        page,
+        ...extra,
+        success: req.query.success ? 'Zapisano zmiany podstrony.' : null
+    });
+});
+
+// Zapis samego banera i nazwy zakladki (dla about i menu)
+router.post('/pages/:slug/banner', requireOwner, (req, res) => {
+    const { nav_label, banner_title, banner_subtitle } = req.body;
+    db.prepare(`
+        UPDATE site_pages SET
+            nav_label = ?,
+            banner_title = ?,
+            banner_subtitle = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE slug = ?
+    `).run(nav_label || req.params.slug, banner_title || '', banner_subtitle || '', req.params.slug);
+    res.redirect(`/admin/pages/${req.params.slug}?success=1`);
+});
+
+router.post('/pages/:slug', requireOwner, (req, res) => {
+    const {
+        nav_label,
+        banner_title,
+        banner_subtitle,
+        section_label,
+        section_title,
+        section_description
+    } = req.body;
+
+    db.prepare(`
+        UPDATE site_pages SET
+            nav_label = ?,
+            banner_title = ?,
+            banner_subtitle = ?,
+            section_label = ?,
+            section_title = ?,
+            section_description = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE slug = ?
+    `).run(
+        nav_label || req.params.slug,
+        banner_title || '',
+        banner_subtitle || '',
+        section_label || '',
+        section_title || '',
+        section_description || '',
+        req.params.slug
+    );
+
+    res.redirect(`/admin/pages/${req.params.slug}?success=1`);
+});
+
+// ==========================================
+// SEKCJE PODSTRONY ABOUT (Tylko Wlasciciel)
+// ==========================================
+
+// Kafelek: Sekcja Our Story (toggle + tresci + 3 wyrozniki)
+router.post('/about/intro', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('about_show_intro', req.body.about_show_intro ? '1' : '0');
+
+    db.prepare(`
+        UPDATE site_pages SET
+            section_label = ?,
+            section_title = ?,
+            section_description = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE slug = 'about'
+    `).run(req.body.section_label || '', req.body.section_title || '', req.body.section_description || '');
+
+    const toArr = (val) => Array.isArray(val) ? val : (val !== undefined && val !== null ? [val] : []);
+    const ids = toArr(req.body.id ?? req.body['id[]']);
+    const titles = toArr(req.body.title ?? req.body['title[]']);
+    const descs = toArr(req.body.description ?? req.body['description[]']);
+    const icons = toArr(req.body.icon_class ?? req.body['icon_class[]']);
+    const colors = toArr(req.body.color_class ?? req.body['color_class[]']);
+
+    const stmt = db.prepare('UPDATE about_features SET title = ?, description = ?, icon_class = ?, color_class = ? WHERE id = ?');
+    for (let i = 0; i < ids.length; i++) {
+        stmt.run(titles[i] || '', descs[i] || '', icons[i] || 'fas fa-leaf', colors[i] || 'r', ids[i]);
+    }
+    res.redirect('/admin/pages/about?success=1');
+});
+
+// Kafelek: Sekcja Timeline / History (toggle + naglowki)
+router.post('/about/history', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('about_show_history', req.body.about_show_history ? '1' : '0');
+    upsert.run('about_history_label', req.body.about_history_label || 'Our Journey');
+    upsert.run('about_history_title', req.body.about_history_title || 'A History of Restaurant');
+    upsert.run('about_history_desc', req.body.about_history_desc || '');
+    res.redirect('/admin/pages/about?success=1');
+});
+
+// Kafelek: Sekcja Galeria (toggle + naglowki)
+router.post('/about/gallery-settings', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('about_show_gallery', req.body.about_show_gallery ? '1' : '0');
+    upsert.run('about_gallery_label', req.body.about_gallery_label || 'Food Showcase');
+    upsert.run('about_gallery_title', req.body.about_gallery_title || "Let's See Our Fast Food");
+    res.redirect('/admin/pages/about?success=1');
+});
+
+// ==========================================
+// SEKCJE PODSTRONY MENU (Tylko Wlasciciel)
+// ==========================================
+
+// Kafelek: Sekcja Karty Dan (toggle + podtytul + tytul)
+router.post('/menu/grid', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('menu_show_grid', req.body.menu_show_grid ? '1' : '0');
+    db.prepare(`
+        UPDATE site_pages SET
+            section_label = ?,
+            section_title = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE slug = 'menu'
+    `).run(req.body.section_label || "What's Cooking", req.body.section_title || 'Our Delicious Menu');
+    res.redirect('/admin/pages/menu?success=1');
+});
+
+// Kafelek: Sekcja Danie Dnia (toggle + etykieta; dane pobierane automatycznie z bazy)
+router.post('/menu/special', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('menu_show_special', req.body.menu_show_special ? '1' : '0');
+    upsert.run('menu_special_tag', req.body.menu_special_tag || 'Danie Dnia');
+    res.redirect('/admin/pages/menu?success=1');
+});
+
+// ==========================================
+// SEKCJE PODSTRONY CHEFS (Tylko Wlasciciel)
+// ==========================================
+
+// Kafelek: Sekcja Zespol Kucharzy (toggle + naglowki + wybor max 4 szefow)
+router.post('/chefs/grid', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('chefs_show_grid', req.body.chefs_show_grid ? '1' : '0');
+
+    const rawSelected = req.body.selected_chefs ?? req.body['selected_chefs[]'];
+    const selectedArr = Array.isArray(rawSelected) ? rawSelected : (rawSelected ? [rawSelected] : []);
+    const limited = selectedArr.map(id => parseInt(id, 10)).filter(id => !isNaN(id)).slice(0, 4);
+    upsert.run('chefs_selected_ids', limited.join(','));
+
+    db.prepare(`
+        UPDATE site_pages SET
+            section_label = ?,
+            section_title = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE slug = 'chefs'
+    `).run(req.body.section_label || 'The Culinary Team', req.body.section_title || 'Meet Our Expert Chefs');
+
+    res.redirect('/admin/pages/chefs?success=1');
+});
+
+// Kafelek: Sekcja Passionate About Cooking? (toggle + tresci)
+router.post('/chefs/careers', requireOwner, (req, res) => {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    upsert.run('chefs_show_careers', req.body.chefs_show_careers ? '1' : '0');
+    upsert.run('chefs_careers_title', req.body.chefs_careers_title || 'Passionate About Cooking?');
+    upsert.run('chefs_careers_desc', req.body.chefs_careers_desc || '');
+    upsert.run('chefs_careers_btn', req.body.chefs_careers_btn || 'Contact Careers');
+    res.redirect('/admin/pages/chefs?success=1');
+});
+
+router.post('/about/timeline/new', requireOwner, (req, res) => {
+    const { year, title, description } = req.body;
+    if (year && title) {
+        db.prepare('INSERT INTO about_timeline (year, title, description) VALUES (?, ?, ?)').run(
+            parseInt(year) || 2026, title, description || ''
+        );
+    }
+    res.redirect('/admin/pages/about?success=1');
+});
+
+router.post('/about/timeline/update/:id', requireOwner, (req, res) => {
+    const { year, title, description } = req.body;
+    db.prepare('UPDATE about_timeline SET year = ?, title = ?, description = ? WHERE id = ?').run(
+        parseInt(year) || 2026, title || '', description || '', req.params.id
+    );
+    res.redirect('/admin/pages/about?success=1');
+});
+
+router.post('/about/timeline/delete/:id', requireOwner, (req, res) => {
+    db.prepare('DELETE FROM about_timeline WHERE id = ?').run(req.params.id);
+    res.redirect('/admin/pages/about?success=1');
+});
+
+router.post('/about/gallery/new', requireOwner, (req, res) => {
+    const { image, title, description } = req.body;
+    if (image && title) {
+        db.prepare('INSERT INTO about_gallery (image, title, description) VALUES (?, ?, ?)').run(
+            image, title, description || ''
+        );
+    }
+    res.redirect('/admin/pages/about?success=1');
+});
+
+router.post('/about/gallery/update/:id', requireOwner, (req, res) => {
+    const { image, title, description } = req.body;
+    db.prepare('UPDATE about_gallery SET image = ?, title = ?, description = ? WHERE id = ?').run(
+        image || '/img/portfolio/work1.jpg', title || '', description || '', req.params.id
+    );
+    res.redirect('/admin/pages/about?success=1');
+});
+
+router.post('/about/gallery/delete/:id', requireOwner, (req, res) => {
+    db.prepare('DELETE FROM about_gallery WHERE id = ?').run(req.params.id);
+    res.redirect('/admin/pages/about?success=1');
 });
 
 module.exports = router;

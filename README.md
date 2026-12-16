@@ -7,7 +7,7 @@
 
 ---
 
-## 📌 O Projekcie
+## O Projekcie
 
 Projekt stanowi dedykowany **System Zarządzania Treścią (CMS)** dla dynamicznej strony internetowej nowoczesnej restauracji fast-casual (*Sarab Restaurant*). 
 
@@ -17,22 +17,46 @@ System składa się z dwóch ściśle zintegrowanych modułów:
 
 ---
 
-## 📑 Dokumentacja Projektowa (Overleaf)
+## Dokumentacja Projektowa (Overleaf)
 
 Sprawozdanie laboratoryjne z projektu jest tworzone w systemie LaTeX na platformie Overleaf:
-* 🔗 **Link do projektu w Overleaf:** [Otwórz sprawozdanie w Overleaf (edycja/podgląd)](https://www.overleaf.com/project/6ae8e5f2e5d370fa013d605f/share#333001d2effdd97667c001e3dc80ab66f4d02516b2ac002d)
-* 📄 **Kod źródłowy szablonu:** Plik szablonu LaTeX ze spisem treści i strukturą wymagań znajduje się lokalnie w repozytorium: [`docs/main.tex`](docs/main.tex).
+* **Link do projektu w Overleaf:** [Otwórz sprawozdanie w Overleaf (edycja/podgląd)](https://www.overleaf.com/project/6ae8e5f2e5d370fa013d605f/share#333001d2effdd97667c001e3dc80ab66f4d02516b2ac002d)
 
 ---
 
-## 🚀 Szybki Start (Instrukcja dla członków zespołu)
+## Szybki Start (Instrukcja dla członków zespołu)
 
-Aby uruchomić projekt lokalnie na swoim komputerze:
+Aplikację można uruchomić w kontenerze Docker (bez konieczności instalowania Node.js lokalnie) lub bezpośrednio na swoim komputerze.
 
-### 1. Wymagania wstępne
-* Zainstalowane środowisko [Node.js](https://nodejs.org/) (wersja 18.x, 20.x lub 22.x).
+### Opcja A: Uruchomienie przez Docker (zalecane)
 
-### 2. Klonowanie i instalacja zależności
+**Wymagania:** zainstalowany [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+# 1. Sklonuj repozytorium
+git clone <URL_TWOJEGO_REPOZYTORIUM>
+cd "Systemy Zarzadzania Trescia"
+
+# 2. Zbuduj obraz i uruchom kontener w tle (baza SQLite zainicjalizuje się automatycznie)
+docker compose up --build -d
+```
+
+Aplikacja wystartuje pod adresem: **http://localhost:3000**
+
+Przydatne komendy Dockera:
+```bash
+# Zatrzymanie kontenera (dane w bazie zostają zachowane w wolumenie)
+docker compose down
+
+# Pełny reset bazy danych do stanu początkowego (usunięcie wolumenu z bazą)
+docker compose down -v
+docker compose up -d
+```
+
+### Opcja B: Uruchomienie lokalne (Node.js)
+
+**Wymagania:** zainstalowane środowisko [Node.js](https://nodejs.org/) (wersja 18.x, 20.x lub 22.x).
+
 ```bash
 # 1. Sklonuj repozytorium
 git clone <URL_TWOJEGO_REPOZYTORIUM>
@@ -51,27 +75,27 @@ npm start
 Aplikacja wystartuje domyślnie pod adresem: **http://localhost:3000**
 
 > [!TIP]
-> Podczas pisania kodu warto uruchomić serwer w trybie automatycznego odświeżania po zapisie plików:
+> Podczas pisania kodu lokalnie warto uruchomić serwer w trybie automatycznego odświeżania po zapisie plików:
 > ```bash
 > npm run dev
 > ```
 
 ---
 
-## 🔑 Dane Logowania (Konta Demonstracyjne)
+## Dane Logowania (Konta Demonstracyjne)
 
 Do panelu administracyjnego można zalogować się pod adresem: **http://localhost:3000/admin/login**
 
 | Rola w systemie | Login | Hasło | Uprawnienia i zakres dostępu |
 | :--- | :--- | :--- | :--- |
-| 🛡️ **Właściciel (`owner`)** | `admin` | `admin123` | **Pełny dostęp do całego systemu:** zarządzanie kontami użytkowników, moderacja i akceptacja recenzji klientów, edycja kucharzy, konfiguracja danych lokalu + uprawnienia pracownika. |
-| 🧑‍💼 **Pracownik (`employee`)** | `pracownik` | `pracownik123` | **Obsługa operacyjna lokalu:** edycja karty menu, wyznaczanie **Dania Dnia**, zmiana statusów rezerwacji stolików, edycja godzin otwarcia lokalu, odczyt wiadomości od klientów. |
+| **Właściciel (`owner`)** | `admin` | `admin123` | **Pełny dostęp do całego systemu:** zarządzanie kontami użytkowników, moderacja i akceptacja recenzji klientów, edycja kucharzy, konfiguracja danych lokalu, zarządzanie widocznością i układem podstron klienta + uprawnienia pracownika. |
+| **Pracownik (`employee`)** | `pracownik` | `pracownik123` | **Obsługa operacyjna lokalu:** edycja karty menu, wyznaczanie **Dania Dnia**, zmiana statusów rezerwacji stolików, edycja godzin otwarcia lokalu, odczyt wiadomości od klientów. |
 
 *(Na stronie logowania dostępne są także przyciski szybkiego wypełnienia pól jednym kliknięciem).*
 
 ---
 
-## 🏗️ Architektura i Organizacja Katalogów
+## Architektura i Organizacja Katalogów
 
 Projekt zrealizowano zgodnie z klasycznym wzorcem **MVC (Model-View-Controller)** oraz renderowaniem po stronie serwera (**Server-Side Rendering – SSR**):
 
@@ -79,7 +103,10 @@ Projekt zrealizowano zgodnie z klasycznym wzorcem **MVC (Model-View-Controller)*
 Systemy Zarzadzania Trescia/
 ├── server.js                  # Główny serwer Express.js i trasy części klienckiej
 ├── package.json               # Konfiguracja projektu i zależności npm
-├── .gitignore                 # Wykluczenia z repozytorium (node_modules, plik sqlite)
+├── Dockerfile                 # Definicja obrazu Docker aplikacji (Node.js 22)
+├── docker-compose.yml         # Konfiguracja uruchomienia kontenera i wolumenu SQLite
+├── .dockerignore              # Pliki pomijane przy budowaniu obrazu Docker
+├── .gitignore                 # Wykluczenia z repozytorium (node_modules, plik sqlite, docs)
 │
 ├── database/                  # MODEL (Baza danych)
 │   ├── db.js                  # Moduł połączenia z bazą SQLite (better-sqlite3)
@@ -95,27 +122,28 @@ Systemy Zarzadzania Trescia/
 │   └── admin/                 # Widoki panelu CMS AdminLTE
 │       ├── partials/          # Wspólny header, navbar z profilem, sidebar, footer
 │       ├── menu/              # Lista potraw (index.ejs) i edycja/dodawanie (form.ejs)
+│       ├── pages/             # Edycja podstron, układu i widoczności zakładek (edit.ejs)
 │       └── ...                # Rezerwacje, opinie, godziny otwarcia, użytkownicy
 │
 ├── client/                    # Assety statyczne strony gościa (CSS, JS, obrazy, fonty)
-├── admin/                     # Assety statyczne panelu AdminLTE (CSS, JS, ikony)
-└── docs/                      # Wymagania formalne przedmiotu i notatki
+└── admin/                     # Assety statyczne panelu AdminLTE (CSS, JS, ikony)
 ```
 
 ---
 
-## 🛠️ Wykorzystane Technologie
+## Wykorzystane Technologie
 
 * **Runtime:** [Node.js](https://nodejs.org/) (silnik JavaScript po stronie serwera).
 * **Framework Webowy:** [Express.js](https://expressjs.com/) (routing HTTP, potok middleware, obsługa sesji i plików statycznych).
 * **Silnik Szablonów (SSR):** [EJS (Embedded JavaScript)](https://ejs.co/) (modułowa budowa layoutów, wstrzykiwanie danych z bazy bez wycieku kodu na frontend).
 * **Baza Danych:** [SQLite](https://www.sqlite.org/) z biblioteką [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3) (szybka relacyjna baza plikowa, klucze obce, transakcyjność, brak konieczności konfiguracji zewnętrznych serwerów bazy danych).
 * **Autoryzacja i Bezpieczeństwo:** [`express-session`](https://github.com/expressjs/session) (zarządzanie sesjami użytkowników, ciasteczka sesyjne, kontrola ról RBAC).
+* **Konteneryzacja:** [Docker](https://www.docker.com/) & Docker Compose (izolowane środowisko uruchomieniowe i trwały wolumen dla bazy SQLite).
 * **Stylizacja i UI:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, FontAwesome 6.
 
 ---
 
-## 📋 Podział Funkcjonalności na Aktorów
+## Podział Funkcjonalności na Aktorów
 
 Zgodnie z wymaganiami projektowymi zdefiniowano następujące role użytkowników:
 
@@ -140,10 +168,11 @@ Zgodnie z wymaganiami projektowymi zdefiniowano następujące role użytkownikó
 * Zarządzanie zespołem kucharzy prezentowanym w serwisie.
 * Edycja kluczowych danych lokalu (telefon, adres, e-mail, treść promocyjna).
 * **Zarządzanie użytkownikami** – tworzenie nowych kont dla personelu z przypisaniem roli oraz usuwanie kont.
+* **Edycja podstron i layoutu** – osobna zakładka w panelu dla każdej z 7 podstron klienta z możliwością zmiany treści, stylu układu (standardowy, kompaktowy, wyśrodkowany), kolejności oraz przełącznikiem widoczności zakładki w menu górnym.
 
 ---
 
-## 📄 Źródła Szablonów i Licencje (Credits & Attribution)
+## Źródła Szablonów i Licencje (Credits & Attribution)
 
 Projekt korzysta z darmowych, otwartoźródłowych szablonów HTML/CSS (zgodnie z wytycznymi laboratoryjnymi dr. inż. Michała Apolinarskiego dopuszczającymi wykorzystanie gotowych szablonów dla części publicznej oraz panelu administracyjnego):
 

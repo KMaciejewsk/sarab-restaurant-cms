@@ -1,13 +1,13 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: 'Book Your Table', subtitle: 'Dine In With Us', breadcrumb: 'Reservation' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Book Your Table', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'Dine In With Us' }) %>
 
 <section id="reservation">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl">Book a Table</span>
-         <h2 class="stitle">Make a <span>Reservation</span></h2>
+         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'Book a Table' %></span>
+         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Make a Reservation' %></h2>
          <div class="sline"></div>
-         <p class="sdesc mx-auto" style="max-width:480px;">Reserve your table for a memorable dining experience. We recommend booking 24 hours in advance for weekend evenings.</p>
+         <p class="sdesc mx-auto" style="max-width:480px;"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_description) ? pageConfig.section_description : 'Reserve your table for a memorable dining experience. We recommend booking 24 hours in advance for weekend evenings.' %></p>
       </div>
 
       <% if (typeof booked !== 'undefined' && booked) { %>

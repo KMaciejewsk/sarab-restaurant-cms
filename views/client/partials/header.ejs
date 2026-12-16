@@ -60,13 +60,11 @@
             </button>
             <div class="collapse navbar-collapse" id="navmenu">
                <ul class="navbar-nav mx-auto">
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'home') ? 'active' : '' %>" href="/">Home</a></li>
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'about') ? 'active' : '' %>" href="/about">About</a></li>
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'menu') ? 'active' : '' %>" href="/menu">Menu</a></li>
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'chefs') ? 'active' : '' %>" href="/chefs">Chefs</a></li>
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'reservation') ? 'active' : '' %>" href="/reservation">Reservation</a></li>
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'reviews') ? 'active' : '' %>" href="/reviews">Reviews</a></li>
-                  <li class="nav-item"><a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'contact') ? 'active' : '' %>" href="/contact">Contact</a></li>
+                  <% (typeof navPages !== 'undefined' ? navPages : []).forEach(p => { %>
+                     <li class="nav-item">
+                        <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === p.slug) ? 'active' : '' %>" href="<%= p.slug === 'home' ? '/' : '/' + p.slug %>"><%= p.nav_label %></a>
+                     </li>
+                  <% }) %>
                </ul>
                <div class="d-flex align-items-center gap-1">
                   <button id="navSearchBtn" title="Search"><i class="fas fa-search"></i></button>

@@ -111,6 +111,49 @@ db.exec(`
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
     );
+
+    -- Tabela podstron portalu klienta (widocznosc i tresci edytowane przez Wlasciciela)
+    CREATE TABLE IF NOT EXISTS site_pages (
+        slug TEXT PRIMARY KEY,
+        nav_label TEXT NOT NULL,
+        is_visible INTEGER DEFAULT 1,
+        sort_order INTEGER DEFAULT 0,
+        show_banner INTEGER DEFAULT 1,
+        layout_style TEXT DEFAULT 'standard',
+        banner_title TEXT,
+        banner_subtitle TEXT,
+        section_label TEXT,
+        section_title TEXT,
+        section_description TEXT,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Sekcja About: elementy wyrozniajace (3 kafelki z ikonami)
+    CREATE TABLE IF NOT EXISTS about_features (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        icon_class TEXT NOT NULL DEFAULT 'fas fa-leaf',
+        color_class TEXT NOT NULL DEFAULT 'r',
+        sort_order INTEGER DEFAULT 0
+    );
+
+    -- Sekcja About: linia czasu (History)
+    CREATE TABLE IF NOT EXISTS about_timeline (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        year INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL
+    );
+
+    -- Sekcja About: galeria (Food Showcase)
+    CREATE TABLE IF NOT EXISTS about_gallery (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        image TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        sort_order INTEGER DEFAULT 0
+    );
 `);
 
 console.log('Tabele zostaly utworzone pomyslnie.');
@@ -251,6 +294,137 @@ if (infoCount === 0) {
     insertInfo.run('address', '42 Flavor Street, Manhattan, NY 10001');
     insertInfo.run('delivery_tag', 'Free Delivery Today!');
     console.log('-> Dodano informacje o restauracji');
+}
+
+// Podstrony portalu klienta
+const pagesCount = db.prepare('SELECT COUNT(*) as count FROM site_pages').get().count;
+if (pagesCount === 0) {
+    const insertPage = db.prepare(`
+        INSERT INTO site_pages (
+            slug, nav_label, is_visible, sort_order, show_banner, layout_style,
+            banner_title, banner_subtitle, section_label, section_title, section_description
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    insertPage.run(
+        'home', 'Home', 1, 1, 1, 'standard',
+        'Delicious Fast Food for Every Moment',
+        '#1 Rated Fast Food Restaurant in New York',
+        'What We Offer',
+        'Browse by Category',
+        'Experience bold flavors crafted from premium ingredients. From crispy burgers to gourmet pizzas - every bite is an adventure worth savoring.'
+    );
+    insertPage.run(
+        'about', 'About', 1, 2, 1, 'standard',
+        'About Our Restaurant',
+        'Our Heritage & Passion',
+        'Our Story',
+        'We Invite You to Visit Our Food Restaurant',
+        'Founded in 2012, Sarab began as a small corner joint with a big dream - to serve food that brings people together. Today we are proud to serve thousands of happy customers every week with the same passion that started it all.'
+    );
+    insertPage.run(
+        'menu', 'Menu', 1, 3, 1, 'standard',
+        'Our Delicious Menu',
+        'Handcrafted Flavors',
+        "What's Cooking",
+        'Our Delicious Menu',
+        'From sizzling burgers to exotic world cuisines - find your favourite in our menu'
+    );
+    insertPage.run(
+        'chefs', 'Chefs', 1, 4, 1, 'standard',
+        'Meet Our Culinary Masters',
+        'The Team Behind The Flavor',
+        'The Culinary Team',
+        'Meet Our Expert Chefs',
+        'We are always looking for talented chefs and kitchen staff to join our growing family.'
+    );
+    insertPage.run(
+        'reservation', 'Reservation', 1, 5, 1, 'standard',
+        'Book Your Table',
+        'Dine In With Us',
+        'Book a Table',
+        'Make a Reservation',
+        'Reserve your table for a memorable dining experience. We recommend booking 24 hours in advance for weekend evenings.'
+    );
+    insertPage.run(
+        'reviews', 'Reviews', 1, 6, 1, 'standard',
+        'Customer Reviews & Feedback',
+        'What Our Guests Say',
+        'What People Say',
+        'Our Customers Feedback',
+        'Share your experience with our team and other guests.'
+    );
+    insertPage.run(
+        'contact', 'Contact', 1, 7, 1, 'standard',
+        'Get In Touch',
+        'We Are Here For You',
+        'Get In Touch',
+        'Contact Us',
+        "Have a question, feedback, or want to plan a special event? We'd love to hear from you."
+    );
+    console.log('-> Dodano konfiguracje podstron portalu klienta');
+}
+
+// Ustawienia sekcji podstrony About (przelaczniki ON/OFF i naglowki)
+const insertInfoIgnore = db.prepare('INSERT OR IGNORE INTO restaurant_info (key, value) VALUES (?, ?)');
+insertInfoIgnore.run('about_show_intro', '1');
+insertInfoIgnore.run('about_show_history', '1');
+insertInfoIgnore.run('about_show_gallery', '1');
+insertInfoIgnore.run('about_history_label', 'Our Journey');
+insertInfoIgnore.run('about_history_title', 'A History of Restaurant');
+insertInfoIgnore.run('about_history_desc', 'From humble beginnings to the city\'s most beloved restaurant - every chapter written with passion.');
+insertInfoIgnore.run('about_gallery_label', 'Food Showcase');
+insertInfoIgnore.run('about_gallery_title', "Let's See Our Fast Food");
+
+// Ustawienia sekcji podstrony Menu (przelaczniki ON/OFF i tresci)
+insertInfoIgnore.run('menu_show_grid', '1');
+insertInfoIgnore.run('menu_show_special', '1');
+insertInfoIgnore.run('menu_special_tag', 'Limited Time Offer');
+insertInfoIgnore.run('menu_special_title', 'Get 30% Off Our Signature Burger Meal');
+insertInfoIgnore.run('menu_special_desc', "Don't miss our weekend special - grab our award-winning signature burger combo with loaded fries and a premium shake at an unbeatable price.");
+insertInfoIgnore.run('menu_special_old_price', '$24.99');
+insertInfoIgnore.run('menu_special_price', '$17.49');
+insertInfoIgnore.run('menu_special_image', '/img/off-img.jpg');
+
+// Ustawienia sekcji podstrony Chefs (przelaczniki ON/OFF i tresci)
+insertInfoIgnore.run('chefs_show_grid', '1');
+insertInfoIgnore.run('chefs_selected_ids', '1,2,3,4');
+insertInfoIgnore.run('chefs_show_careers', '1');
+insertInfoIgnore.run('chefs_careers_title', 'Passionate About Cooking?');
+insertInfoIgnore.run('chefs_careers_desc', 'We are always looking for talented chefs and kitchen staff to join our growing family.');
+insertInfoIgnore.run('chefs_careers_btn', 'Contact Careers');
+
+// Wyrozniki na podstronie About
+const featCount = db.prepare('SELECT COUNT(*) as count FROM about_features').get().count;
+if (featCount === 0) {
+    const insertFeat = db.prepare('INSERT INTO about_features (title, description, icon_class, color_class, sort_order) VALUES (?, ?, ?, ?, ?)');
+    insertFeat.run('100% Fresh Ingredients', 'We source locally and sustainably. Every ingredient is hand-picked daily for maximum freshness.', 'fas fa-leaf', 'r', 1);
+    insertFeat.run('Award-Winning Recipes', 'Our signature recipes have won national culinary awards 5 years in a row.', 'fas fa-award', 'y', 2);
+    insertFeat.run('Lightning-Fast Delivery', 'Order online and get hot, fresh food at your door in under 25 minutes, guaranteed.', 'fas fa-shipping-fast', 'g', 3);
+    console.log('-> Dodano wyrozniki podstrony About');
+}
+
+// Linia czasu (History) na podstronie About
+const timelineCount = db.prepare('SELECT COUNT(*) as count FROM about_timeline').get().count;
+if (timelineCount === 0) {
+    const insertTl = db.prepare('INSERT INTO about_timeline (year, title, description) VALUES (?, ?, ?)');
+    insertTl.run(2012, 'Evolution of Restaurants', 'Sarab opens its first 20-seat diner on Flavor Street. Within 3 months, lines stretch around the block every evening as word of our food spreads.');
+    insertTl.run(2015, 'Fine Dining & The Concept', 'Expanding the vision - we introduced our signature tasting menu and hired our first Michelin-trained chef, elevating our craft to remarkable new heights.');
+    insertTl.run(2019, 'Modern Fast Food Origins', 'Launched our signature fast-food line, merging gourmet quality with speed and convenience. Within 6 months we won 3 prestigious culinary awards nationally.');
+    insertTl.run(2026, 'National Expansion', 'Now operating in 8 cities across the US with an online delivery platform handling 10,000+ orders weekly - and growing every single day.');
+    console.log('-> Dodano historie (timeline) podstrony About');
+}
+
+// Galeria (Food Showcase) na podstronie About
+const galleryCount = db.prepare('SELECT COUNT(*) as count FROM about_gallery').get().count;
+if (galleryCount === 0) {
+    const insertGal = db.prepare('INSERT INTO about_gallery (image, title, description, sort_order) VALUES (?, ?, ?, ?)');
+    insertGal.run('/img/portfolio/work1.jpg', 'Gourmet Burgers', 'Our award-winning smash burgers, hand-crafted with 100% premium beef, aged cheddar and house-made sauces.', 1);
+    insertGal.run('/img/portfolio/work2.jpg', 'Wood-Fired Pizza', 'Authentic Neapolitan-style pizzas fired at 900deg F in our wood-burning stone oven for the perfect char.', 2);
+    insertGal.run('/img/portfolio/work3.jpg', 'Crispy Fried Chicken', 'Double-brined, hand-battered chicken fried to golden perfection using our 15-spice secret blend.', 3);
+    insertGal.run('/img/portfolio/work4.jpg', 'Sweet Desserts', 'Handcrafted desserts - from molten lava cakes to artisan ice cream sundaes and seasonal pastries.', 4);
+    insertGal.run('/img/portfolio/work5.jpg', 'Fresh Wraps & Rolls', 'Loaded fresh wraps packed with grilled proteins, crunchy vegetables and our house-made sauces.', 5);
+    console.log('-> Dodano galerie podstrony About');
 }
 
 console.log('Inicjalizacja bazy zakonczona pomyslnie!');

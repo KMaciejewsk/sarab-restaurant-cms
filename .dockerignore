@@ -1,0 +1,6 @@
+node_modules
+database/restaurant.sqlite
+docs
+.git
+.gitignore
+README.md

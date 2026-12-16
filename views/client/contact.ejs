@@ -1,13 +1,13 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: 'Get In Touch', subtitle: 'We Are Here For You', breadcrumb: 'Contact' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Get In Touch', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'We Are Here For You' }) %>
 
 <section id="contact-section">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl">Get In Touch</span>
-         <h2 class="stitle">Contact <span>Us</span></h2>
+         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'Get In Touch' %></span>
+         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Contact Us' %></h2>
          <div class="sline"></div>
-         <p class="sdesc mx-auto" style="max-width:480px;">Have a question, feedback, or want to plan a special event? We'd love to hear from you.</p>
+         <p class="sdesc mx-auto" style="max-width:480px;"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_description) ? pageConfig.section_description : "Have a question, feedback, or want to plan a special event? We'd love to hear from you." %></p>
       </div>
 
       <% if (typeof sent !== 'undefined' && sent) { %>

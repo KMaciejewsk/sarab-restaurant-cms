@@ -13,7 +13,5 @@ database/restaurant.sqlite
 .DS_Store
 Thumbs.db
 
-# Robocze notatki i syllabus w docs/ (folder docs/ pozostaje pod przyszłe sprawozdanie)
-docs/new 1.txt
-docs/new\ 1.txt
-docs/Apolinarski_SZT_plan_zaoczne.pdf
+# Dokumentacja i robocze notatki (sprawozdanie prowadzone w Overleaf)
+docs/
