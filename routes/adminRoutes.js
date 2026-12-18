@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
+const argon2 = require('argon2');
 
 // Middleware: Sprawdzenie czy uzytkownik jest zalogowany
 function requireAuth(req, res, next) {
@@ -55,22 +56,25 @@ router.get('/login', (req, res) => {
 });
 
 // Obsluga logowania
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
     const { username, password } = req.body;
-    const user = db.prepare('SELECT * FROM users WHERE username = ? AND password = ?').get(username, password);
+    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
 
-    if (!user) {
+    // Haslo sprawdzane z hashem Argon2id
+    if (!user || !password || !(await argon2.verify(user.password, password).catch(() => false))) {
         return res.render('admin/login', { error: 'Nieprawidłowy login lub hasło.' });
     }
 
-    req.session.user = {
-        id: user.id,
-        username: user.username,
-        full_name: user.full_name,
-        role: user.role
-    };
-
-    res.redirect('/admin');
+    // Nowe ID sesji po zalogowaniu
+    req.session.regenerate(() => {
+        req.session.user = {
+            id: user.id,
+            username: user.username,
+            full_name: user.full_name,
+            role: user.role
+        };
+        res.redirect('/admin');
+    });
 });
 
 // Wylogowanie
@@ -401,11 +405,13 @@ router.get('/users', requireOwner, (req, res) => {
     res.render('admin/users', { users, error: req.query.error || null });
 });
 
-router.post('/users/new', requireOwner, (req, res) => {
+router.post('/users/new', requireOwner, async (req, res) => {
     const { username, password, full_name, role } = req.body;
+    // Zapis hasla jako hash Argon2id
+    const hash = await argon2.hash(password || '', { type: argon2.argon2id });
     try {
         db.prepare('INSERT INTO users (username, password, full_name, role) VALUES (?, ?, ?, ?)').run(
-            username, password, full_name, role
+            username, hash, full_name, role
         );
         res.redirect('/admin/users');
     } catch (e) {

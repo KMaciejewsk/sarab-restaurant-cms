@@ -18,10 +18,11 @@ app.use(express.json());
 
 // Session configuration for authentication
 app.use(session({
-    secret: 'szt-restauracja-secret-key-2026',
+    // Sekret ze zmiennej SESSION_SECRET (bez niej losowy przy starcie)
+    secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 24 } // 24 hours
+    cookie: { maxAge: 1000 * 60 * 60 * 24, sameSite: 'lax' } // 24 hours
 }));
 
 // Jezyk portalu klienta (PL/EN)

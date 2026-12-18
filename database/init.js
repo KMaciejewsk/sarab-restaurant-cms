@@ -1,4 +1,5 @@
 const db = require('./db');
+const argon2 = require('argon2');
 
 console.log('Inicjalizacja bazy danych SQLite...');
 
@@ -465,4 +466,12 @@ INFO_TEXT_KEYS.forEach(k => {
     }
 });
 
-console.log('Inicjalizacja bazy zakonczona pomyslnie!');
+// Hasla zapisane jawnie zamieniane na hash Argon2id
+(async () => {
+    const plain = db.prepare("SELECT id, password FROM users WHERE password NOT LIKE '$argon2%'").all();
+    for (const u of plain) {
+        const hash = await argon2.hash(u.password, { type: argon2.argon2id });
+        db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hash, u.id);
+    }
+    console.log('Inicjalizacja bazy zakonczona pomyslnie!');
+})();
