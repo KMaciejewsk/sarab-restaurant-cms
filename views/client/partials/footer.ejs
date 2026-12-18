@@ -36,19 +36,19 @@
                   <div class="ftit"><%- t("Get In Touch") %></div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-map-marker-alt"></i></div>
-                     <div class="fciinfo"><strong><%- t("Address") %></strong><%- t("42 Flavor Street, Manhattan, NY 10001") %></div>
+                     <div class="fciinfo"><strong><%- t("Address") %></strong><%= info.address %></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-phone-alt"></i></div>
-                     <div class="fciinfo"><strong><%- t("Phone") %></strong>+1 (800) 123-4567</div>
+                     <div class="fciinfo"><strong><%- t("Phone") %></strong><%= info.phone %></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-envelope"></i></div>
-                     <div class="fciinfo"><strong><%- t("Email") %></strong>hello@sarabfood.com</div>
+                     <div class="fciinfo"><strong><%- t("Email") %></strong><%= info.email %></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-clock"></i></div>
-                     <div class="fciinfo"><strong><%- t("Hours") %></strong><%- t("Wed - Sun: 09 AM - 11 PM") %></div>
+                     <div class="fciinfo"><strong><%- t("Hours") %></strong><%# godziny z panelu %><% openingHours.forEach(h => { %><%= t(h.day_range) %>: <%= t(h.hours) %><br><% }) %></div>
                   </div>
                </div>
             </div>

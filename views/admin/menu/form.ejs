@@ -123,6 +123,16 @@
                   <textarea name="description_en" class="form-control" rows="3"><%= (dish && dish.description_en) ? dish.description_en : '' %></textarea>
                 </div>
 
+                <!-- Ukrycie dania na stronie -->
+                <div class="col-12">
+                  <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_hidden" id="hiddenCheck" value="1" <%= (dish && !dish.is_active) ? 'checked' : '' %> />
+                    <label class="form-check-label fw-bold" for="hiddenCheck">
+                      <i class="bi bi-eye-slash me-1"></i> Ukryj danie na stronie (zostaje w panelu)
+                    </label>
+                  </div>
+                </div>
+
                 <!-- Danie dnia checkbox -->
                 <div class="col-12">
                   <div class="form-check form-switch mt-2">

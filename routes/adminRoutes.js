@@ -144,10 +144,12 @@ router.post('/menu/new', (req, res) => {
     const {
         name, category_id, price, old_price, badge,
         image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
-        name_en, short_desc_en, description_en
+        name_en, short_desc_en, description_en, is_hidden
     } = req.body;
 
     const isDaily = is_dish_of_the_day === '1' ? 1 : 0;
+    // Ukryte danie nie jest widoczne na stronie
+    const isActive = is_hidden === '1' ? 0 : 1;
 
     if (isDaily === 1) {
         db.prepare('UPDATE menu_items SET is_dish_of_the_day = 0').run();
@@ -157,8 +159,8 @@ router.post('/menu/new', (req, res) => {
         INSERT INTO menu_items (
             name, category_id, price, old_price, badge,
             image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
-            name_en, short_desc_en, description_en
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            name_en, short_desc_en, description_en, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
         name,
         parseInt(category_id),
@@ -174,7 +176,8 @@ router.post('/menu/new', (req, res) => {
         isDaily,
         name_en || null,
         short_desc_en || null,
-        description_en || null
+        description_en || null,
+        isActive
     );
 
     res.redirect('/admin/menu');
@@ -194,10 +197,12 @@ router.post('/menu/edit/:id', (req, res) => {
     const {
         name, category_id, price, old_price, badge,
         image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
-        name_en, short_desc_en, description_en
+        name_en, short_desc_en, description_en, is_hidden
     } = req.body;
 
     const isDaily = is_dish_of_the_day === '1' ? 1 : 0;
+    // Ukryte danie nie jest widoczne na stronie
+    const isActive = is_hidden === '1' ? 0 : 1;
 
     if (isDaily === 1) {
         db.prepare('UPDATE menu_items SET is_dish_of_the_day = 0').run();
@@ -207,7 +212,7 @@ router.post('/menu/edit/:id', (req, res) => {
         UPDATE menu_items SET
             name = ?, category_id = ?, price = ?, old_price = ?, badge = ?,
             image = ?, tags = ?, calories = ?, prep_time = ?, short_desc = ?, description = ?, is_dish_of_the_day = ?,
-            name_en = ?, short_desc_en = ?, description_en = ?
+            name_en = ?, short_desc_en = ?, description_en = ?, is_active = ?
         WHERE id = ?
     `).run(
         name,
@@ -225,6 +230,7 @@ router.post('/menu/edit/:id', (req, res) => {
         name_en || null,
         short_desc_en || null,
         description_en || null,
+        isActive,
         req.params.id
     );
 
@@ -260,9 +266,15 @@ router.get('/reservations', (req, res) => {
     res.render('admin/reservations', { reservations });
 });
 
+// Dozwolone zmiany statusu rezerwacji
+const NEXT_STATUS = { pending: ['confirmed', 'cancelled'], confirmed: ['completed'] };
+
 router.post('/reservations/status/:id', (req, res) => {
     const { status } = req.body;
-    db.prepare('UPDATE reservations SET status = ? WHERE id = ?').run(status, req.params.id);
+    const r = db.prepare('SELECT status FROM reservations WHERE id = ?').get(req.params.id);
+    if (r && (NEXT_STATUS[r.status] || []).includes(status)) {
+        db.prepare('UPDATE reservations SET status = ? WHERE id = ?').run(status, req.params.id);
+    }
     res.redirect('/admin/reservations');
 });
 
@@ -276,8 +288,9 @@ router.get('/hours', (req, res) => {
 });
 
 router.post('/hours/update', (req, res) => {
-    const ids = req.body['id[]'] || [];
-    const hours = req.body['hours[]'] || [];
+    // Pola id[] i hours[] przychodza jako id i hours
+    const ids = req.body.id ?? req.body['id[]'] ?? [];
+    const hours = req.body.hours ?? req.body['hours[]'] ?? [];
 
     const idList = Array.isArray(ids) ? ids : [ids];
     const hourList = Array.isArray(hours) ? hours : [hours];
@@ -336,7 +349,9 @@ router.post('/reviews/delete/:id', requireOwner, (req, res) => {
 // Szefowie kuchni
 router.get('/chefs', requireOwner, (req, res) => {
     const chefs = db.prepare('SELECT * FROM chefs ORDER BY id ASC').all();
-    res.render('admin/chefs', { chefs });
+    // ?edit=id wypelnia formularz danymi kucharza
+    const editChef = chefs.find(c => String(c.id) === req.query.edit);
+    res.render('admin/chefs', { chefs, editChef });
 });
 
 router.post('/chefs/new', requireOwner, (req, res) => {
@@ -345,6 +360,16 @@ router.post('/chefs/new', requireOwner, (req, res) => {
         name, role, experience, image || '/img/chefs/1.jpg', bio || ''
     );
     saveEn('chefs', 'id', result.lastInsertRowid, req.body);
+    res.redirect('/admin/chefs');
+});
+
+// Zapis edycji kucharza
+router.post('/chefs/edit/:id', requireOwner, (req, res) => {
+    const { name, role, experience, image, bio } = req.body;
+    db.prepare('UPDATE chefs SET name = ?, role = ?, experience = ?, image = ?, bio = ? WHERE id = ?').run(
+        name, role, experience, image || '/img/chefs/1.jpg', bio || '', req.params.id
+    );
+    saveEn('chefs', 'id', req.params.id, req.body);
     res.redirect('/admin/chefs');
 });
 

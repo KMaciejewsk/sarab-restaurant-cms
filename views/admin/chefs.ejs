@@ -29,6 +29,7 @@
                 <p class="small text-muted mb-2"><i class="bi bi-award me-1"></i><%= c.experience %></p>
                 <p class="small text-secondary mb-3"><%= c.bio || 'Brak opisu.' %></p>
                 
+                <a href="/admin/chefs?edit=<%= c.id %>" class="btn btn-sm btn-outline-secondary w-100 mb-2"><i class="bi bi-pencil me-1"></i> Edytuj</a>
                 <form action="/admin/chefs/delete/<%= c.id %>" method="POST" onsubmit="return confirm('Usunąć tego kucharza?');">
                   <button type="submit" class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash me-1"></i> Usuń</button>
                 </form>
@@ -38,40 +39,41 @@
         <% }) %>
       </div>
 
-      <!-- Formularz dodania nowego szefa kuchni -->
+      <!-- Formularz dodania nowego szefa kuchni (lub edycji) -->
+      <% const e = editChef || {}; %>
       <div class="card shadow-sm border-0 rounded-3">
         <div class="card-header bg-white py-3">
-          <h5 class="card-title fw-bold mb-0"><i class="bi bi-person-plus text-danger me-2"></i>Dodaj nowego szefa kuchni</h5>
+          <h5 class="card-title fw-bold mb-0"><i class="bi bi-person-plus text-danger me-2"></i><%= editChef ? 'Edytuj szefa kuchni' : 'Dodaj nowego szefa kuchni' %></h5>
         </div>
-        <form action="/admin/chefs/new" method="POST" class="card-body p-4">
+        <form action="<%= editChef ? '/admin/chefs/edit/' + editChef.id : '/admin/chefs/new' %>" method="POST" class="card-body p-4">
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label fw-semibold">Imię i Nazwisko *</label>
-              <input type="text" name="name" class="form-control" placeholder="np. Gordon Ramsay" required />
+              <input type="text" name="name" class="form-control" value="<%= e.name || '' %>" placeholder="np. Gordon Ramsay" required />
             </div>
             <div class="col-md-4">
               <label class="form-label fw-semibold">Stanowisko / Rola *</label>
-              <input type="text" name="role" class="form-control" placeholder="np. Master Chef" required />
-              <input placeholder="Wersja angielska (EN)" type="text" name="role_en" class="form-control form-control-sm mt-1"  />
+              <input type="text" name="role" class="form-control" value="<%= e.role || '' %>" placeholder="np. Master Chef" required />
+              <input placeholder="Wersja angielska (EN)" type="text" name="role_en" class="form-control form-control-sm mt-1" value="<%= e.role_en || '' %>"  />
             </div>
             <div class="col-md-4">
               <label class="form-label fw-semibold">Doświadczenie *</label>
-              <input type="text" name="experience" class="form-control" placeholder="np. 15 years experience" required />
-              <input placeholder="Wersja angielska (EN)" type="text" name="experience_en" class="form-control form-control-sm mt-1"  />
+              <input type="text" name="experience" class="form-control" value="<%= e.experience || '' %>" placeholder="np. 15 years experience" required />
+              <input placeholder="Wersja angielska (EN)" type="text" name="experience_en" class="form-control form-control-sm mt-1" value="<%= e.experience_en || '' %>"  />
             </div>
             <div class="col-md-6">
               <label class="form-label fw-semibold">Ścieżka do zdjęcia *</label>
-              <input type="text" name="image" class="form-control" value="/img/chefs/1.jpg" placeholder="/img/chefs/1.jpg" required />
+              <input type="text" name="image" class="form-control" value="<%= e.image || '/img/chefs/1.jpg' %>" placeholder="/img/chefs/1.jpg" required />
               <small class="text-muted">Dostępne: <code>/img/chefs/1.jpg</code> do <code>4.jpg</code></small>
             </div>
             <div class="col-md-6">
               <label class="form-label fw-semibold">Krótki biogram</label>
-              <input type="text" name="bio" class="form-control" placeholder="Krótki opis pasji i specjalizacji..." />
-              <input placeholder="Wersja angielska (EN)" type="text" name="bio_en" class="form-control form-control-sm mt-1"  />
+              <input type="text" name="bio" class="form-control" value="<%= e.bio || '' %>" placeholder="Krótki opis pasji i specjalizacji..." />
+              <input placeholder="Wersja angielska (EN)" type="text" name="bio_en" class="form-control form-control-sm mt-1" value="<%= e.bio_en || '' %>"  />
             </div>
           </div>
           <div class="text-end mt-4">
-            <button type="submit" class="btn btn-sarab px-4"><i class="bi bi-plus-lg me-1"></i> Dodaj do zespołu</button>
+            <button type="submit" class="btn btn-sarab px-4"><i class="bi bi-plus-lg me-1"></i> <%= editChef ? 'Zapisz zmiany' : 'Dodaj do zespołu' %></button>
           </div>
         </form>
       </div>

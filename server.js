@@ -33,6 +33,9 @@ app.use((req, res, next) => {
     res.locals.currentPath = req.path;
     res.locals.activeTab = '';
     res.locals.navPages = db.prepare('SELECT * FROM site_pages WHERE is_visible = 1 ORDER BY sort_order ASC').all();
+    // Dane kontaktowe i godziny do naglowka i stopki
+    res.locals.info = getRestaurantInfo();
+    res.locals.openingHours = db.prepare('SELECT * FROM opening_hours ORDER BY sort_order ASC').all();
     next();
 });
 
@@ -291,6 +294,23 @@ app.post('/contact', (req, res) => {
     }
 
     res.redirect('/contact?sent=1');
+});
+
+// Prosta strona bledu zamiast szczegolow technicznych
+function sendError(res, code, title) {
+    res.status(code).send(`<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><title>${title}</title>
+        <link href="/css/bootstrap.min.css" rel="stylesheet"></head>
+        <body class="bg-light d-flex align-items-center justify-content-center" style="min-height:100vh;">
+            <div class="text-center p-5 bg-white rounded shadow-sm" style="max-width:480px;">
+                <h2 class="mb-3">${title}</h2>
+                <a href="/" class="btn btn-danger">Wróć na stronę główną</a>
+            </div>
+        </body></html>`);
+}
+app.use((req, res) => sendError(res, 404, 'Nie znaleziono strony'));
+app.use((err, req, res, next) => {
+    console.error(err);
+    sendError(res, 500, 'Wystąpił błąd. Spróbuj ponownie później.');
 });
 
 // Start the server

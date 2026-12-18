@@ -22,14 +22,14 @@
       <link rel="stylesheet" href="/css/style.css" />
    </head>
    <body>
-      <!-- TOP BAR -->
+      <!-- TOP BAR (kontakt z panelu) -->
       <div id="topbar">
          <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                <div class="top-contact d-flex flex-wrap">
-                  <span><i class="fas fa-phone-alt"></i>+1 (800) 123-4567</span>
-                  <span><i class="fas fa-envelope"></i>hello@sarabfood.com</span>
-                  <span><i class="fas fa-map-marker-alt"></i><%- t("42 Flavor Street, NY") %></span>
+                  <span><i class="fas fa-phone-alt"></i><%= info.phone %></span>
+                  <span><i class="fas fa-envelope"></i><%= info.email %></span>
+                  <span><i class="fas fa-map-marker-alt"></i><%= info.address %></span>
                </div>
                <div class="d-flex align-items-center gap-3">
                   <span class="ttag"><i class="fas fa-fire me-1"></i><%- t("Free Delivery Today!") %></span>
