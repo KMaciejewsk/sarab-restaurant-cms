@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= lang %>">
    <head>
       <meta charset="UTF-8">
       <meta http-equiv="X-UA-Compatible" content="IE=edge">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta name="author" content="Sarab">
       <meta name="description" content="Sarab - Fast Food & Restaurant">
-      <title><%= typeof title !== 'undefined' ? title : 'Sarab - Fast Food & Restaurant' %></title>
+      <title><%= t(typeof title !== 'undefined' ? title : 'Sarab - Fast Food & Restaurant') %></title>
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
       <!-- Bootstrap 5.3 -->
       <link href="/css/bootstrap.min.css" rel="stylesheet"/>
@@ -29,10 +29,10 @@
                <div class="top-contact d-flex flex-wrap">
                   <span><i class="fas fa-phone-alt"></i>+1 (800) 123-4567</span>
                   <span><i class="fas fa-envelope"></i>hello@sarabfood.com</span>
-                  <span><i class="fas fa-map-marker-alt"></i>42 Flavor Street, NY</span>
+                  <span><i class="fas fa-map-marker-alt"></i><%- t("42 Flavor Street, NY") %></span>
                </div>
                <div class="d-flex align-items-center gap-3">
-                  <span class="ttag"><i class="fas fa-fire me-1"></i>Free Delivery Today!</span>
+                  <span class="ttag"><i class="fas fa-fire me-1"></i><%- t("Free Delivery Today!") %></span>
                   <div class="tsoc">
                      <a href="#"><i class="fab fa-facebook-f"></i></a>
                      <a href="#"><i class="fab fa-instagram"></i></a>
@@ -51,7 +51,7 @@
                   <div class="bico"><i class="fas fa-utensils"></i></div>
                   <div>
                      <div class="bname">Sar<span>ab</span></div>
-                     <div class="bsub">Fast Food & Restaurant</div>
+                     <div class="bsub"><%- t("Fast Food & Restaurant") %></div>
                   </div>
                </div>
             </a>
@@ -62,13 +62,15 @@
                <ul class="navbar-nav mx-auto">
                   <% (typeof navPages !== 'undefined' ? navPages : []).forEach(p => { %>
                      <li class="nav-item">
-                        <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === p.slug) ? 'active' : '' %>" href="<%= p.slug === 'home' ? '/' : '/' + p.slug %>"><%= p.nav_label %></a>
+                        <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === p.slug) ? 'active' : '' %>" href="<%= p.slug === 'home' ? '/' : '/' + p.slug %>"><%= t(tr(p, 'nav_label')) %></a>
                      </li>
                   <% }) %>
                </ul>
                <div class="d-flex align-items-center gap-1">
-                  <button id="navSearchBtn" title="Search"><i class="fas fa-search"></i></button>
-                  <a href="/menu" class="nav-link nav-cta"><i class="fas fa-shopping-bag me-1"></i>Order Now</a>
+                  <!-- Przelacznik jezyka -->
+                  <span class="small fw-semibold"><a href="?lang=pl" class="<%= lang === 'pl' ? 'text-danger' : 'text-muted' %>">PL</a> | <a href="?lang=en" class="<%= lang === 'en' ? 'text-danger' : 'text-muted' %>">EN</a></span>
+                  <button id="navSearchBtn" title="<%= t("Search") %>"><i class="fas fa-search"></i></button>
+                  <a href="/menu" class="nav-link nav-cta"><i class="fas fa-shopping-bag me-1"></i><%- t("Order Now") %></a>
                </div>
             </div>
          </div>
@@ -77,42 +79,42 @@
       <div id="searchOv">
          <button class="sovclose" id="searchClose"><i class="fas fa-times"></i></button>
          <div class="sovbox">
-            <h4>What are you craving today?</h4>
+            <h4><%- t("What are you craving today?") %></h4>
             <div class="sovinput">
-               <input type="text" id="searchInput" placeholder="Search burgers, pizza, chicken..." autocomplete="off"/>
+               <input type="text" id="searchInput" placeholder="<%= t("Search burgers, pizza, chicken...") %>" autocomplete="off"/>
                <button><i class="fas fa-search"></i></button>
             </div>
             <div class="sovcats">
                <div class="sovcat active" data-cat="all">
-                  <img src="/img/menu/1.jpg" alt=""/>All Items
+                  <img src="/img/menu/1.jpg" alt=""/><%- t("All Items") %>
                </div>
                <div class="sovcat" data-cat="burgers">
-                  <img src="/img/menu/1.jpg" alt=""/>Burgers
+                  <img src="/img/menu/1.jpg" alt=""/><%- t("Burgers") %>
                </div>
                <div class="sovcat" data-cat="pizza">
-                  <img src="/img/menu/2.jpg" alt=""/>Pizza
+                  <img src="/img/menu/2.jpg" alt=""/><%- t("Pizza") %>
                </div>
                <div class="sovcat" data-cat="chicken">
-                  <img src="/img/menu/3.jpg" alt=""/>Chicken
+                  <img src="/img/menu/3.jpg" alt=""/><%- t("Chicken") %>
                </div>
                <div class="sovcat" data-cat="wraps">
-                  <img src="/img/menu/4.jpg" alt=""/>Wraps
+                  <img src="/img/menu/4.jpg" alt=""/><%- t("Wraps") %>
                </div>
                <div class="sovcat" data-cat="pasta">
-                  <img src="/img/menu/5.jpg" alt=""/>Pasta
+                  <img src="/img/menu/5.jpg" alt=""/><%- t("Pasta") %>
                </div>
                <div class="sovcat" data-cat="desserts">
-                  <img src="/img/menu/6.jpg" alt=""/>Desserts
+                  <img src="/img/menu/6.jpg" alt=""/><%- t("Desserts") %>
                </div>
             </div>
             <div class="sovtrend">
-               <p><i class="fas fa-fire me-1" style="color:var(--secondary);"></i>Trending Searches</p>
-               <span class="ttag">Smash Burger</span>
-               <span class="ttag">Nashville Chicken</span>
-               <span class="ttag">Truffle Pizza</span>
-               <span class="ttag">Lava Cake</span>
-               <span class="ttag">Loaded Fries</span>
-               <span class="ttag">Mango Shake</span>
+               <p><i class="fas fa-fire me-1" style="color:var(--secondary);"></i><%- t("Trending Searches") %></p>
+               <span class="ttag"><%- t("Smash Burger") %></span>
+               <span class="ttag"><%- t("Nashville Chicken") %></span>
+               <span class="ttag"><%- t("Truffle Pizza") %></span>
+               <span class="ttag"><%- t("Lava Cake") %></span>
+               <span class="ttag"><%- t("Loaded Fries") %></span>
+               <span class="ttag"><%- t("Mango Shake") %></span>
             </div>
          </div>
       </div>

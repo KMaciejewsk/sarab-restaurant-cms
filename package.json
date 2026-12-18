@@ -20,5 +20,8 @@
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.0.3": true
   }
 }

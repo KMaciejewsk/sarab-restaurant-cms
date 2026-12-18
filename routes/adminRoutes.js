@@ -26,6 +26,22 @@ function getRestaurantInfo() {
     return info;
 }
 
+// Zapis pol *_en z formularza (puste = brak tlumaczenia)
+const enValue = (v) => (typeof v === 'string' && v.trim()) ? v : null;
+function saveEn(table, keyCol, keyVal, body) {
+    const fields = db.EN_COLUMNS[table].filter(f => (f + '_en') in body);
+    if (!fields.length) return;
+    db.prepare(`UPDATE ${table} SET ${fields.map(f => f + '_en = ?').join(', ')} WHERE ${keyCol} = ?`)
+        .run(...fields.map(f => enValue(body[f + '_en'])), keyVal);
+}
+const INFO_EN_KEYS = ['about_history_label', 'about_history_title', 'about_history_desc', 'about_gallery_label',
+    'about_gallery_title', 'menu_special_tag', 'chefs_careers_title', 'chefs_careers_desc', 'chefs_careers_btn'];
+// Zapis tekstow *_en w restaurant_info
+function saveInfoEn(body) {
+    const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
+    INFO_EN_KEYS.filter(k => (k + '_en') in body).forEach(k => upsert.run(k + '_en', body[k + '_en'] || ''));
+}
+
 // ==========================================
 // AUTORYZACJA (Logowanie i wylogowanie)
 // ==========================================
@@ -127,7 +143,8 @@ router.get('/menu/new', (req, res) => {
 router.post('/menu/new', (req, res) => {
     const {
         name, category_id, price, old_price, badge,
-        image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day
+        image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
+        name_en, short_desc_en, description_en
     } = req.body;
 
     const isDaily = is_dish_of_the_day === '1' ? 1 : 0;
@@ -139,8 +156,9 @@ router.post('/menu/new', (req, res) => {
     db.prepare(`
         INSERT INTO menu_items (
             name, category_id, price, old_price, badge,
-            image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
+            name_en, short_desc_en, description_en
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
         name,
         parseInt(category_id),
@@ -153,7 +171,10 @@ router.post('/menu/new', (req, res) => {
         parseInt(prep_time) || 15,
         short_desc || '',
         description || '',
-        isDaily
+        isDaily,
+        name_en || null,
+        short_desc_en || null,
+        description_en || null
     );
 
     res.redirect('/admin/menu');
@@ -172,7 +193,8 @@ router.get('/menu/edit/:id', (req, res) => {
 router.post('/menu/edit/:id', (req, res) => {
     const {
         name, category_id, price, old_price, badge,
-        image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day
+        image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
+        name_en, short_desc_en, description_en
     } = req.body;
 
     const isDaily = is_dish_of_the_day === '1' ? 1 : 0;
@@ -184,7 +206,8 @@ router.post('/menu/edit/:id', (req, res) => {
     db.prepare(`
         UPDATE menu_items SET
             name = ?, category_id = ?, price = ?, old_price = ?, badge = ?,
-            image = ?, tags = ?, calories = ?, prep_time = ?, short_desc = ?, description = ?, is_dish_of_the_day = ?
+            image = ?, tags = ?, calories = ?, prep_time = ?, short_desc = ?, description = ?, is_dish_of_the_day = ?,
+            name_en = ?, short_desc_en = ?, description_en = ?
         WHERE id = ?
     `).run(
         name,
@@ -199,6 +222,9 @@ router.post('/menu/edit/:id', (req, res) => {
         short_desc || '',
         description || '',
         isDaily,
+        name_en || null,
+        short_desc_en || null,
+        description_en || null,
         req.params.id
     );
 
@@ -315,9 +341,10 @@ router.get('/chefs', requireOwner, (req, res) => {
 
 router.post('/chefs/new', requireOwner, (req, res) => {
     const { name, role, experience, image, bio } = req.body;
-    db.prepare('INSERT INTO chefs (name, role, experience, image, bio) VALUES (?, ?, ?, ?, ?)').run(
+    const result = db.prepare('INSERT INTO chefs (name, role, experience, image, bio) VALUES (?, ?, ?, ?, ?)').run(
         name, role, experience, image || '/img/chefs/1.jpg', bio || ''
     );
+    saveEn('chefs', 'id', result.lastInsertRowid, req.body);
     res.redirect('/admin/chefs');
 });
 
@@ -434,6 +461,7 @@ router.post('/pages/:slug/banner', requireOwner, (req, res) => {
             updated_at = CURRENT_TIMESTAMP
         WHERE slug = ?
     `).run(nav_label || req.params.slug, banner_title || '', banner_subtitle || '', req.params.slug);
+    saveEn('site_pages', 'slug', req.params.slug, req.body);
     res.redirect(`/admin/pages/${req.params.slug}?success=1`);
 });
 
@@ -466,6 +494,7 @@ router.post('/pages/:slug', requireOwner, (req, res) => {
         section_description || '',
         req.params.slug
     );
+    saveEn('site_pages', 'slug', req.params.slug, req.body);
 
     res.redirect(`/admin/pages/${req.params.slug}?success=1`);
 });
@@ -487,6 +516,7 @@ router.post('/about/intro', requireOwner, (req, res) => {
             updated_at = CURRENT_TIMESTAMP
         WHERE slug = 'about'
     `).run(req.body.section_label || '', req.body.section_title || '', req.body.section_description || '');
+    saveEn('site_pages', 'slug', 'about', req.body);
 
     const toArr = (val) => Array.isArray(val) ? val : (val !== undefined && val !== null ? [val] : []);
     const ids = toArr(req.body.id ?? req.body['id[]']);
@@ -499,6 +529,12 @@ router.post('/about/intro', requireOwner, (req, res) => {
     for (let i = 0; i < ids.length; i++) {
         stmt.run(titles[i] || '', descs[i] || '', icons[i] || 'fas fa-leaf', colors[i] || 'r', ids[i]);
     }
+    // Wersje angielskie wyroznikow
+    const titlesEn = toArr(req.body.title_en ?? req.body['title_en[]']);
+    const descsEn = toArr(req.body.description_en ?? req.body['description_en[]']);
+    for (let i = 0; i < ids.length; i++) {
+        saveEn('about_features', 'id', ids[i], { title_en: titlesEn[i], description_en: descsEn[i] });
+    }
     res.redirect('/admin/pages/about?success=1');
 });
 
@@ -509,6 +545,7 @@ router.post('/about/history', requireOwner, (req, res) => {
     upsert.run('about_history_label', req.body.about_history_label || 'Our Journey');
     upsert.run('about_history_title', req.body.about_history_title || 'A History of Restaurant');
     upsert.run('about_history_desc', req.body.about_history_desc || '');
+    saveInfoEn(req.body);
     res.redirect('/admin/pages/about?success=1');
 });
 
@@ -518,6 +555,7 @@ router.post('/about/gallery-settings', requireOwner, (req, res) => {
     upsert.run('about_show_gallery', req.body.about_show_gallery ? '1' : '0');
     upsert.run('about_gallery_label', req.body.about_gallery_label || 'Food Showcase');
     upsert.run('about_gallery_title', req.body.about_gallery_title || "Let's See Our Fast Food");
+    saveInfoEn(req.body);
     res.redirect('/admin/pages/about?success=1');
 });
 
@@ -536,6 +574,7 @@ router.post('/menu/grid', requireOwner, (req, res) => {
             updated_at = CURRENT_TIMESTAMP
         WHERE slug = 'menu'
     `).run(req.body.section_label || "What's Cooking", req.body.section_title || 'Our Delicious Menu');
+    saveEn('site_pages', 'slug', 'menu', req.body);
     res.redirect('/admin/pages/menu?success=1');
 });
 
@@ -544,6 +583,7 @@ router.post('/menu/special', requireOwner, (req, res) => {
     const upsert = db.prepare('INSERT OR REPLACE INTO restaurant_info (key, value) VALUES (?, ?)');
     upsert.run('menu_show_special', req.body.menu_show_special ? '1' : '0');
     upsert.run('menu_special_tag', req.body.menu_special_tag || 'Danie Dnia');
+    saveInfoEn(req.body);
     res.redirect('/admin/pages/menu?success=1');
 });
 
@@ -568,6 +608,7 @@ router.post('/chefs/grid', requireOwner, (req, res) => {
             updated_at = CURRENT_TIMESTAMP
         WHERE slug = 'chefs'
     `).run(req.body.section_label || 'The Culinary Team', req.body.section_title || 'Meet Our Expert Chefs');
+    saveEn('site_pages', 'slug', 'chefs', req.body);
 
     res.redirect('/admin/pages/chefs?success=1');
 });
@@ -579,15 +620,17 @@ router.post('/chefs/careers', requireOwner, (req, res) => {
     upsert.run('chefs_careers_title', req.body.chefs_careers_title || 'Passionate About Cooking?');
     upsert.run('chefs_careers_desc', req.body.chefs_careers_desc || '');
     upsert.run('chefs_careers_btn', req.body.chefs_careers_btn || 'Contact Careers');
+    saveInfoEn(req.body);
     res.redirect('/admin/pages/chefs?success=1');
 });
 
 router.post('/about/timeline/new', requireOwner, (req, res) => {
     const { year, title, description } = req.body;
     if (year && title) {
-        db.prepare('INSERT INTO about_timeline (year, title, description) VALUES (?, ?, ?)').run(
+        const result = db.prepare('INSERT INTO about_timeline (year, title, description) VALUES (?, ?, ?)').run(
             parseInt(year) || 2026, title, description || ''
         );
+        saveEn('about_timeline', 'id', result.lastInsertRowid, req.body);
     }
     res.redirect('/admin/pages/about?success=1');
 });
@@ -597,6 +640,7 @@ router.post('/about/timeline/update/:id', requireOwner, (req, res) => {
     db.prepare('UPDATE about_timeline SET year = ?, title = ?, description = ? WHERE id = ?').run(
         parseInt(year) || 2026, title || '', description || '', req.params.id
     );
+    saveEn('about_timeline', 'id', req.params.id, req.body);
     res.redirect('/admin/pages/about?success=1');
 });
 
@@ -608,9 +652,10 @@ router.post('/about/timeline/delete/:id', requireOwner, (req, res) => {
 router.post('/about/gallery/new', requireOwner, (req, res) => {
     const { image, title, description } = req.body;
     if (image && title) {
-        db.prepare('INSERT INTO about_gallery (image, title, description) VALUES (?, ?, ?)').run(
+        const result = db.prepare('INSERT INTO about_gallery (image, title, description) VALUES (?, ?, ?)').run(
             image, title, description || ''
         );
+        saveEn('about_gallery', 'id', result.lastInsertRowid, req.body);
     }
     res.redirect('/admin/pages/about?success=1');
 });
@@ -620,6 +665,7 @@ router.post('/about/gallery/update/:id', requireOwner, (req, res) => {
     db.prepare('UPDATE about_gallery SET image = ?, title = ?, description = ? WHERE id = ?').run(
         image || '/img/portfolio/work1.jpg', title || '', description || '', req.params.id
     );
+    saveEn('about_gallery', 'id', req.params.id, req.body);
     res.redirect('/admin/pages/about?success=1');
 });
 

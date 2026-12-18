@@ -3,6 +3,7 @@ const path = require('path');
 const session = require('express-session');
 const db = require('./database/db');
 const adminRoutes = require('./routes/adminRoutes');
+const i18n = require('./i18n');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,6 +23,9 @@ app.use(session({
     saveUninitialized: false,
     cookie: { maxAge: 1000 * 60 * 60 * 24 } // 24 hours
 }));
+
+// Jezyk portalu klienta (PL/EN)
+app.use(i18n);
 
 // Pass user session data, visible client navigation tabs, and active route to all templates
 app.use((req, res, next) => {

@@ -1,14 +1,14 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Customer Reviews & Feedback', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'What Our Guests Say' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? tr(pageConfig, 'banner_title') : 'Customer Reviews & Feedback', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? tr(pageConfig, 'banner_subtitle') : 'What Our Guests Say' }) %>
 
 <section id="testimonials">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'What People Say' %></span>
-         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Our Customers Feedback' %></h2>
+         <span class="slbl"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_label) ? tr(pageConfig, 'section_label') : 'What People Say') %></span>
+         <h2 class="stitle"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_title) ? tr(pageConfig, 'section_title') : 'Our Customers Feedback') %></h2>
          <div class="sline"></div>
          <% if (typeof pageConfig !== 'undefined' && pageConfig.section_description) { %>
-            <p class="sdesc mx-auto" style="max-width:480px;"><%= pageConfig.section_description %></p>
+            <p class="sdesc mx-auto" style="max-width:480px;"><%= t(tr(pageConfig, 'section_description')) %></p>
          <% } %>
       </div>
       <div class="swiper tesSwiper" data-aos="fade-up">
@@ -27,7 +27,7 @@
                         <img src="<%= rev.avatar || '/img/testimonial/1.jpg' %>" alt="<%= rev.author_name %>"/>
                         <div>
                            <div class="tesnm"><%= rev.author_name %></div>
-                           <div class="tesrl"><%= rev.role_or_city || 'Verified Guest' %></div>
+                           <div class="tesrl"><%= t(rev.role_or_city || 'Verified Guest') %></div>
                         </div>
                      </div>
                   </div>
@@ -42,14 +42,14 @@
 <!-- Add a Review CTA section -->
 <div class="py-5" style="background:#fff8f0;">
    <div class="container text-center">
-      <span class="slbl">Your Opinion Matters</span>
-      <h2 class="stitle mb-3">Leave Us A <span>Review</span></h2>
+      <span class="slbl"><%- t("Your Opinion Matters") %></span>
+      <h2 class="stitle mb-3"><%- t("Leave Us A") %> <span><%- t("Review") %></span></h2>
       <div class="sline mx-auto mb-4"></div>
-      <p class="sdesc mx-auto mb-4" style="max-width:550px;">Did you enjoy dining with us or order delivery? We would love to hear your thoughts and suggestions!</p>
+      <p class="sdesc mx-auto mb-4" style="max-width:550px;"><%- t("Did you enjoy dining with us or order delivery? We would love to hear your thoughts and suggestions!") %></p>
       
       <% if (typeof sent !== 'undefined' && sent) { %>
          <div class="alert alert-success d-inline-block px-4 py-3 mb-4" style="border-radius:14px;">
-            <i class="fas fa-check-circle me-2"></i><strong>Dziękujemy za opinię!</strong> Twoja recenzja została przesłana i pojawi się na stronie po zatwierdzeniu przez właściciela.
+            <i class="fas fa-check-circle me-2"></i><strong><%- t("Thank you for your review!") %></strong> <%- t("Your review has been sent and will appear on the site once approved by the owner.") %>
          </div>
       <% } %>
 
@@ -57,24 +57,24 @@
          <div class="col-md-8 col-lg-6">
             <form action="/reviews" method="POST" class="card p-4 shadow-sm border-0 text-start" style="border-radius:18px;">
                <div class="mb-3">
-                  <label class="form-label fw-semibold">Your Rating</label>
+                  <label class="form-label fw-semibold"><%- t("Your Rating") %></label>
                   <select name="rating" class="form-select" required>
-                     <option value="5" selected>⭐⭐⭐⭐⭐ (5/5) - Excellent</option>
-                     <option value="4">⭐⭐⭐⭐ (4/5) - Very Good</option>
-                     <option value="3">⭐⭐⭐ (3/5) - Average</option>
-                     <option value="2">⭐⭐ (2/5) - Poor</option>
-                     <option value="1">⭐ (1/5) - Terrible</option>
+                     <option value="5" selected><%- t("⭐⭐⭐⭐⭐ (5/5) - Excellent") %></option>
+                     <option value="4"><%- t("⭐⭐⭐⭐ (4/5) - Very Good") %></option>
+                     <option value="3"><%- t("⭐⭐⭐ (3/5) - Average") %></option>
+                     <option value="2"><%- t("⭐⭐ (2/5) - Poor") %></option>
+                     <option value="1"><%- t("⭐ (1/5) - Terrible") %></option>
                   </select>
                </div>
                <div class="mb-3">
-                  <label class="form-label fw-semibold">Your Name *</label>
-                  <input type="text" name="author_name" class="form-control" placeholder="e.g. Monica Geller" required>
+                  <label class="form-label fw-semibold"><%- t("Your Name *") %></label>
+                  <input type="text" name="author_name" class="form-control" placeholder="<%= t("e.g. Monica Geller") %>" required>
                </div>
                <div class="mb-3">
-                  <label class="form-label fw-semibold">Your Feedback *</label>
-                  <textarea name="comment" class="form-control" rows="4" placeholder="Tell us about the food, ambiance, or delivery..." required></textarea>
+                  <label class="form-label fw-semibold"><%- t("Your Feedback *") %></label>
+                  <textarea name="comment" class="form-control" rows="4" placeholder="<%= t("Tell us about the food, ambiance, or delivery...") %>" required></textarea>
                </div>
-               <button type="submit" class="btn-red w-100 justify-content-center"><i class="fas fa-paper-plane me-2"></i>Submit Review</button>
+               <button type="submit" class="btn-red w-100 justify-content-center"><i class="fas fa-paper-plane me-2"></i><%- t("Submit Review") %></button>
             </form>
          </div>
       </div>

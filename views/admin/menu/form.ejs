@@ -108,6 +108,21 @@
                   <textarea name="description" class="form-control" rows="3" placeholder="Szczegółowy opis potrawy, sposobu podania i alergenów..."><%= dish ? dish.description : '' %></textarea>
                 </div>
 
+                <!-- Wersja angielska (puste = tekst polski) -->
+                <div class="col-12"><h6 class="fw-semibold text-muted mt-2 mb-0">Wersja angielska (EN)</h6></div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Nazwa potrawy (EN)</label>
+                  <input type="text" name="name_en" class="form-control" value="<%= (dish && dish.name_en) ? dish.name_en : '' %>" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Krótki opis (EN)</label>
+                  <input type="text" name="short_desc_en" class="form-control" value="<%= (dish && dish.short_desc_en) ? dish.short_desc_en : '' %>" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Pełny opis (EN)</label>
+                  <textarea name="description_en" class="form-control" rows="3"><%= (dish && dish.description_en) ? dish.description_en : '' %></textarea>
+                </div>
+
                 <!-- Danie dnia checkbox -->
                 <div class="col-12">
                   <div class="form-check form-switch mt-2">
