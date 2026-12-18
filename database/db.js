@@ -14,4 +14,26 @@ const db = new Database(dbPath, {
 // Wlaczenie obslugi kluczy obcych (foreign keys) w SQLite
 db.pragma('foreign_keys = ON');
 
+// Tabele i pola z wersja angielska (kolumny *_en)
+const EN_COLUMNS = {
+    menu_items: ['name', 'short_desc', 'description'],
+    site_pages: ['nav_label', 'banner_title', 'banner_subtitle', 'section_label', 'section_title', 'section_description'],
+    about_features: ['title', 'description'],
+    about_timeline: ['title', 'description'],
+    about_gallery: ['title', 'description'],
+    chefs: ['role', 'experience', 'bio']
+};
+// Dodaje brakujace kolumny *_en (tez w starej bazie)
+db.addEnColumns = () => {
+    for (const [table, fields] of Object.entries(EN_COLUMNS)) {
+        const cols = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+        if (!cols.length) continue;
+        fields.forEach(f => {
+            if (!cols.includes(f + '_en')) db.exec(`ALTER TABLE ${table} ADD COLUMN ${f}_en TEXT`);
+        });
+    }
+};
+db.EN_COLUMNS = EN_COLUMNS;
+db.addEnColumns();
+
 module.exports = db;

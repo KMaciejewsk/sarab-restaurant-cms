@@ -70,19 +70,26 @@
                         <% } %>
                       </td>
                       <td class="text-end">
+                        <%# Tylko dozwolone zmiany statusu %>
                         <div class="btn-group btn-group-sm">
+                          <% if (r.status === 'pending') { %>
                           <form action="/admin/reservations/status/<%= r.id %>" method="POST" class="d-inline">
                             <input type="hidden" name="status" value="confirmed" />
                             <button type="submit" class="btn btn-outline-success" title="Potwierdź"><i class="bi bi-check-lg"></i></button>
                           </form>
+                          <% } %>
+                          <% if (r.status === 'pending') { %>
                           <form action="/admin/reservations/status/<%= r.id %>" method="POST" class="d-inline">
                             <input type="hidden" name="status" value="cancelled" />
                             <button type="submit" class="btn btn-outline-danger" title="Odrzuć"><i class="bi bi-x-lg"></i></button>
                           </form>
+                          <% } %>
+                          <% if (r.status === 'confirmed') { %>
                           <form action="/admin/reservations/status/<%= r.id %>" method="POST" class="d-inline">
                             <input type="hidden" name="status" value="completed" />
                             <button type="submit" class="btn btn-outline-secondary" title="Oznacz jako zakończoną"><i class="bi bi-archive"></i></button>
                           </form>
+                          <% } %>
                         </div>
                       </td>
                     </tr>

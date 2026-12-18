@@ -67,6 +67,14 @@
         border-color: #c41e12;
         color: #fff;
       }
+      /* Ciemny motyw: jasne tla i tekst z widokow */
+      [data-bs-theme="dark"] .bg-white,
+      [data-bs-theme="dark"] .bg-light {
+        background-color: var(--bs-body-bg) !important;
+      }
+      [data-bs-theme="dark"] .text-dark {
+        color: var(--bs-body-color) !important;
+      }
     </style>
   </head>
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">

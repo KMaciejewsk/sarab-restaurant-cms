@@ -1,5 +1,5 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'About Our Restaurant', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'Our Heritage & Passion' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? tr(pageConfig, 'banner_title') : 'About Our Restaurant', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? tr(pageConfig, 'banner_subtitle') : 'Our Heritage & Passion' }) %>
 
 <% if (typeof info === 'undefined' || info.about_show_intro !== '0') { %>
 <section id="about">
@@ -7,23 +7,23 @@
       <div class="row align-items-center g-5">
          <div class="col-lg-5" data-aos="fade-right">
             <div class="astack">
-               <div class="aexp"><span class="anum">12+</span><small>Years of<br/>Excellence</small></div>
+               <div class="aexp"><span class="anum">12+</span><small><%- t("Years of") %><br/><%- t("Excellence") %></small></div>
                <div class="amain"><img src="/img/about1.jpg" alt="Restaurant"/></div>
                <div class="asm"><img src="/img/about2.jpg" alt=""/></div>
             </div>
          </div>
          <div class="col-lg-7" data-aos="fade-left">
-            <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : 'Our Story' %></span>
-            <h2 class="stitle text-start"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'We Invite You to Visit Our Food Restaurant' %></h2>
+            <span class="slbl"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_label) ? tr(pageConfig, 'section_label') : 'Our Story') %></span>
+            <h2 class="stitle text-start"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_title) ? tr(pageConfig, 'section_title') : 'We Invite You to Visit Our Food Restaurant') %></h2>
             <div class="sline lft"></div>
-            <p class="sdesc mb-4"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_description) ? pageConfig.section_description : "Founded in 2012, Sarab began as a small corner joint with a big dream - to serve food that brings people together. Today we're proud to serve thousands of happy customers every week with the same passion that started it all." %></p>
+            <p class="sdesc mb-4"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_description) ? tr(pageConfig, 'section_description') : "Founded in 2012, Sarab began as a small corner joint with a big dream - to serve food that brings people together. Today we're proud to serve thousands of happy customers every week with the same passion that started it all.") %></p>
             <div class="mb-0">
                <% (typeof aboutFeatures !== 'undefined' ? aboutFeatures : []).forEach(feat => { %>
                   <div class="fti">
                      <div class="ftico <%= feat.color_class || 'r' %>"><i class="<%= feat.icon_class || 'fas fa-leaf' %>"></i></div>
                      <div>
-                        <h6><%= feat.title %></h6>
-                        <p><%= feat.description %></p>
+                        <h6><%= t(tr(feat, 'title')) %></h6>
+                        <p><%= t(tr(feat, 'description')) %></p>
                      </div>
                   </div>
                <% }) %>
@@ -38,26 +38,26 @@
 <section id="history">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl"><%= (typeof info !== 'undefined' && info.about_history_label) ? info.about_history_label : 'Our Journey' %></span>
-         <h2 class="stitle"><%= (typeof info !== 'undefined' && info.about_history_title) ? info.about_history_title : 'A History of Restaurant' %></h2>
+         <span class="slbl"><%= t((typeof info !== 'undefined' && info.about_history_label) ? tr(info, 'about_history_label') : 'Our Journey') %></span>
+         <h2 class="stitle"><%= t((typeof info !== 'undefined' && info.about_history_title) ? tr(info, 'about_history_title') : 'A History of Restaurant') %></h2>
          <div class="sline"></div>
-         <p class="sdesc mx-auto" style="max-width:480px;"><%= (typeof info !== 'undefined' && info.about_history_desc) ? info.about_history_desc : "From humble beginnings to the city's most beloved restaurant - every chapter written with passion." %></p>
+         <p class="sdesc mx-auto" style="max-width:480px;"><%= t((typeof info !== 'undefined' && info.about_history_desc) ? tr(info, 'about_history_desc') : "From humble beginnings to the city's most beloved restaurant - every chapter written with passion.") %></p>
       </div>
       <div class="timeline" data-aos="fade-up">
          <% (typeof aboutTimeline !== 'undefined' ? aboutTimeline : []).forEach(item => { %>
             <div class="tli">
                <div class="tl-left">
                   <div class="tlyear"><%= item.year %></div>
-                  <h5><%= item.title %></h5>
-                  <p><%= item.description %></p>
+                  <h5><%= t(tr(item, 'title')) %></h5>
+                  <p><%= t(tr(item, 'description')) %></p>
                </div>
                <div class="tl-center">
                   <div class="tldot"></div>
                </div>
                <div class="tl-right">
                   <div class="tlyear"><%= item.year %></div>
-                  <h5><%= item.title %></h5>
-                  <p><%= item.description %></p>
+                  <h5><%= t(tr(item, 'title')) %></h5>
+                  <p><%= t(tr(item, 'description')) %></p>
                </div>
             </div>
          <% }) %>
@@ -70,8 +70,8 @@
 <section id="gallery">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl"><%= (typeof info !== 'undefined' && info.about_gallery_label) ? info.about_gallery_label : 'Food Showcase' %></span>
-         <h2 class="stitle"><%= (typeof info !== 'undefined' && info.about_gallery_title) ? info.about_gallery_title : "Let's See Our Fast Food" %></h2>
+         <span class="slbl"><%= t((typeof info !== 'undefined' && info.about_gallery_label) ? tr(info, 'about_gallery_label') : 'Food Showcase') %></span>
+         <h2 class="stitle"><%= t((typeof info !== 'undefined' && info.about_gallery_title) ? tr(info, 'about_gallery_title') : "Let's See Our Fast Food") %></h2>
          <div class="sline"></div>
       </div>
       <div class="ggrid" data-aos="fade-up">
@@ -79,10 +79,10 @@
             <div class="gitem"
                data-gi="<%= idx %>"
                data-gimg="<%= gal.image %>"
-               data-gtitle="<%= gal.title %>"
-               data-gdesc="<%= gal.description %>">
-               <img src="<%= gal.image %>" alt="<%= gal.title %>"/>
-               <div class="gover"><span><i class="fas fa-expand-alt"></i> <%= gal.title %></span></div>
+               data-gtitle="<%= t(tr(gal, 'title')) %>"
+               data-gdesc="<%= t(tr(gal, 'description')) %>">
+               <img src="<%= gal.image %>" alt="<%= t(tr(gal, 'title')) %>"/>
+               <div class="gover"><span><i class="fas fa-expand-alt"></i> <%= t(tr(gal, 'title')) %></span></div>
             </div>
          <% }) %>
       </div>
@@ -99,8 +99,8 @@
          <p id="gpDesc"></p>
       </div>
       <div class="gpnav">
-         <button id="gpPrev"><i class="fas fa-chevron-left me-1"></i>Prev</button>
-         <button id="gpNext">Next <i class="fas fa-chevron-right ms-1"></i></button>
+         <button id="gpPrev"><i class="fas fa-chevron-left me-1"></i><%- t("Prev") %></button>
+         <button id="gpNext"><%- t("Next") %> <i class="fas fa-chevron-right ms-1"></i></button>
       </div>
    </div>
 </div>

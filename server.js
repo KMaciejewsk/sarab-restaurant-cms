@@ -3,6 +3,8 @@ const path = require('path');
 const session = require('express-session');
 const db = require('./database/db');
 const adminRoutes = require('./routes/adminRoutes');
+const i18n = require('./i18n');
+const { filled, isEmail, inRange, sendInvalid } = require('./validate');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,11 +19,15 @@ app.use(express.json());
 
 // Session configuration for authentication
 app.use(session({
-    secret: 'szt-restauracja-secret-key-2026',
+    // Sekret ze zmiennej SESSION_SECRET (bez niej losowy przy starcie)
+    secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 24 } // 24 hours
+    cookie: { maxAge: 1000 * 60 * 60 * 24, sameSite: 'lax' } // 24 hours
 }));
+
+// Jezyk portalu klienta (PL/EN)
+app.use(i18n);
 
 // Pass user session data, visible client navigation tabs, and active route to all templates
 app.use((req, res, next) => {
@@ -29,6 +35,9 @@ app.use((req, res, next) => {
     res.locals.currentPath = req.path;
     res.locals.activeTab = '';
     res.locals.navPages = db.prepare('SELECT * FROM site_pages WHERE is_visible = 1 ORDER BY sort_order ASC').all();
+    // Dane kontaktowe i godziny do naglowka i stopki
+    res.locals.info = getRestaurantInfo();
+    res.locals.openingHours = db.prepare('SELECT * FROM opening_hours ORDER BY sort_order ASC').all();
     next();
 });
 
@@ -213,13 +222,18 @@ app.post('/reservation', (req, res) => {
     if (!pageConfig || pageConfig.is_visible === 0) return sendPageDisabled(res);
 
     const { full_name, phone, email, guests, reservation_date, reservation_time, special_requests } = req.body;
-    
-    if (full_name && phone && email && reservation_date && reservation_time) {
-        db.prepare(`
-            INSERT INTO reservations (full_name, phone, email, guests, reservation_date, reservation_time, special_requests, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
-        `).run(full_name, phone, email, parseInt(guests) || 1, reservation_date, reservation_time, special_requests || '');
+
+    // Walidacja: wymagane pola, e-mail, 1-20 gosci, data nie z przeszlosci
+    const today = new Date().toISOString().slice(0, 10);
+    if (!filled(full_name) || !filled(phone) || !isEmail(email) || !inRange(guests, 1, 20)
+        || !/^\d{4}-\d{2}-\d{2}$/.test(reservation_date || '') || reservation_date < today || !filled(reservation_time)) {
+        return sendInvalid(res, 'Please fill in all required fields. The date cannot be in the past and the number of guests must be 1-20.');
     }
+
+    db.prepare(`
+        INSERT INTO reservations (full_name, phone, email, guests, reservation_date, reservation_time, special_requests, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
+    `).run(full_name, phone, email, parseInt(guests), reservation_date, reservation_time, special_requests || '');
 
     res.redirect('/reservation?booked=1');
 });
@@ -246,12 +260,15 @@ app.post('/reviews', (req, res) => {
 
     const { author_name, rating, comment } = req.body;
 
-    if (author_name && comment) {
-        db.prepare(`
-            INSERT INTO reviews (author_name, role_or_city, rating, comment, is_approved)
-            VALUES (?, 'Verified Guest', ?, ?, 0)
-        `).run(author_name, parseInt(rating) || 5, comment);
+    // Walidacja: imie, tresc i ocena 1-5
+    if (!filled(author_name) || !filled(comment) || !inRange(rating, 1, 5)) {
+        return sendInvalid(res, 'Please enter your name, a review and a rating from 1 to 5.');
     }
+
+    db.prepare(`
+        INSERT INTO reviews (author_name, role_or_city, rating, comment, is_approved)
+        VALUES (?, 'Verified Guest', ?, ?, 0)
+    `).run(author_name, parseInt(rating), comment);
 
     res.redirect('/reviews?sent=1');
 });
@@ -279,14 +296,34 @@ app.post('/contact', (req, res) => {
     if (!pageConfig || pageConfig.is_visible === 0) return sendPageDisabled(res);
     const { name, email, phone, subject, message } = req.body;
 
-    if (name && email && message) {
-        db.prepare(`
-            INSERT INTO contact_messages (name, email, phone, subject, message)
-            VALUES (?, ?, ?, ?, ?)
-        `).run(name, email, phone || '', subject || 'General Inquiry', message);
+    // Walidacja: imie, poprawny e-mail i tresc
+    if (!filled(name) || !isEmail(email) || !filled(message)) {
+        return sendInvalid(res, 'Please enter your name, a valid e-mail and a message.');
     }
 
+    db.prepare(`
+        INSERT INTO contact_messages (name, email, phone, subject, message)
+        VALUES (?, ?, ?, ?, ?)
+    `).run(name, email, phone || '', subject || 'General Inquiry', message);
+
     res.redirect('/contact?sent=1');
+});
+
+// Prosta strona bledu zamiast szczegolow technicznych
+function sendError(res, code, title) {
+    res.status(code).send(`<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><title>${title}</title>
+        <link href="/css/bootstrap.min.css" rel="stylesheet"></head>
+        <body class="bg-light d-flex align-items-center justify-content-center" style="min-height:100vh;">
+            <div class="text-center p-5 bg-white rounded shadow-sm" style="max-width:480px;">
+                <h2 class="mb-3">${title}</h2>
+                <a href="/" class="btn btn-danger">Wróć na stronę główną</a>
+            </div>
+        </body></html>`);
+}
+app.use((req, res) => sendError(res, 404, 'Nie znaleziono strony'));
+app.use((err, req, res, next) => {
+    console.error(err);
+    sendError(res, 500, 'Wystąpił błąd. Spróbuj ponownie później.');
 });
 
 // Start the server

@@ -1,20 +1,20 @@
 <%- include('partials/header') %>
-<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? pageConfig.banner_title : 'Our Delicious Menu', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? pageConfig.banner_subtitle : 'Handcrafted Flavors', breadcrumb: (typeof pageConfig !== 'undefined' && pageConfig.nav_label) ? pageConfig.nav_label : 'Menu' }) %>
+<%- include('partials/banner', { pageTitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_title) ? tr(pageConfig, 'banner_title') : 'Our Delicious Menu', subtitle: (typeof pageConfig !== 'undefined' && pageConfig.banner_subtitle) ? tr(pageConfig, 'banner_subtitle') : 'Handcrafted Flavors', breadcrumb: (typeof pageConfig !== 'undefined' && pageConfig.nav_label) ? tr(pageConfig, 'nav_label') : 'Menu' }) %>
 
 <% if (typeof info === 'undefined' || info.menu_show_grid !== '0') { %>
 <section id="menu">
    <div class="container">
       <div class="text-center mb-5" data-aos="fade-up">
-         <span class="slbl"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_label) ? pageConfig.section_label : "What's Cooking" %></span>
-         <h2 class="stitle"><%= (typeof pageConfig !== 'undefined' && pageConfig.section_title) ? pageConfig.section_title : 'Our Delicious Menu' %></h2>
+         <span class="slbl"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_label) ? tr(pageConfig, 'section_label') : "What's Cooking") %></span>
+         <h2 class="stitle"><%= t((typeof pageConfig !== 'undefined' && pageConfig.section_title) ? tr(pageConfig, 'section_title') : 'Our Delicious Menu') %></h2>
          <div class="sline"></div>
       </div>
       
       <!-- Filter buttons -->
       <div class="text-center mb-4" data-aos="fade-up">
-         <button class="filtbtn active" data-f="all">All</button>
+         <button class="filtbtn active" data-f="all"><%- t("All") %></button>
          <% categories.forEach(cat => { %>
-            <button class="filtbtn" data-f="<%= cat.slug %>"><%= cat.name %></button>
+            <button class="filtbtn" data-f="<%= cat.slug %>"><%= t(cat.name) %></button>
          <% }) %>
       </div>
 
@@ -23,26 +23,26 @@
             <div class="col-sm-6 col-lg-4 mwrap" data-c="<%= dish.category_slug %>" data-aos="fade-up" data-aos-delay="<%= (idx % 3) * 80 %>">
                <div class="mcard"
                   data-img="<%= dish.image %>"
-                  data-title="<%= dish.name %>"
-                  data-cat="<%= dish.category_name %>"
+                  data-title="<%= tr(dish, 'name') %>"
+                  data-cat="<%= t(dish.category_name) %>"
                   data-price="$<%= Number(dish.price).toFixed(2) %>" data-old="<%= dish.old_price ? '$' + Number(dish.old_price).toFixed(2) : '' %>"
                   data-rating="<%= dish.rating %>" data-reviews="<%= dish.reviews_count %>"
                   data-cal="<%= dish.calories || 500 %>" data-time="<%= dish.prep_time || 15 %>"
-                  data-desc="<%= dish.description %>"
+                  data-desc="<%= tr(dish, 'description') %>"
                   data-tags="<%= dish.tags || '' %>">
                   <div class="mimg">
-                     <img src="<%= dish.image %>" alt="<%= dish.name %>"/>
+                     <img src="<%= dish.image %>" alt="<%= tr(dish, 'name') %>"/>
                      <% if (dish.is_dish_of_the_day) { %>
-                        <div class="mbdg hot"><i class="fas fa-fire"></i> Danie Dnia</div>
+                        <div class="mbdg hot"><i class="fas fa-fire"></i> <%- t("Dish of the Day") %></div>
                      <% } else if (dish.badge) { %>
-                        <div class="mbdg <%= dish.badge_type || '' %>"><i class="fas fa-star"></i> <%= dish.badge %></div>
+                        <div class="mbdg <%= dish.badge_type || '' %>"><i class="fas fa-star"></i> <%= t(dish.badge) %></div>
                      <% } %>
                      <div class="mhrt"><i class="far fa-heart"></i></div>
                   </div>
                   <div class="mbody">
-                     <div class="mcat"><%= dish.category_name %></div>
-                     <div class="mtit"><%= dish.name %></div>
-                     <div class="mdesc"><%= dish.short_desc || dish.description %></div>
+                     <div class="mcat"><%= t(dish.category_name) %></div>
+                     <div class="mtit"><%= tr(dish, 'name') %></div>
+                     <div class="mdesc"><%= tr(dish, 'short_desc') || tr(dish, 'description') %></div>
                      <div class="mfoot">
                         <div>
                            <div class="mprice">
@@ -51,7 +51,7 @@
                            </div>
                            <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(<%= dish.reviews_count %>)</span></div>
                         </div>
-                        <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
+                        <button class="madd" title="<%= t("View Details") %>"><i class="fas fa-plus"></i></button>
                      </div>
                   </div>
                </div>
@@ -78,10 +78,10 @@
             <button class="mpqbtn" id="mpMinus">-</button>
             <span class="mpqnum" id="mpQnum">1</span>
             <button class="mpqbtn" id="mpPlus">+</button>
-            <span style="font-size:.82rem;color:#aaa;margin-left:9px;">portion</span>
+            <span style="font-size:.82rem;color:#aaa;margin-left:9px;"><%- t("portion") %></span>
          </div>
          <div class="mptags" id="mpTags"></div>
-         <button class="mpaddcart" id="mpAddCart"><i class="fas fa-shopping-cart"></i>Add to Cart</button>
+         <button class="mpaddcart" id="mpAddCart"><i class="fas fa-shopping-cart"></i><%- t("Add to Cart") %></button>
       </div>
    </div>
 </div>
@@ -92,15 +92,15 @@
    <div class="container" style="position:relative;z-index:2;">
       <div class="row align-items-center g-5">
          <div class="col-lg-6" data-aos="fade-right">
-            <div class="sptag"><i class="fas fa-bolt me-1"></i><%= (typeof info !== 'undefined' && info.menu_special_tag) ? info.menu_special_tag : 'Danie Dnia' %></div>
-            <h2 class="sptitle"><%= dishOfTheDay.name %></h2>
-            <p class="spdesc"><%= dishOfTheDay.description || dishOfTheDay.short_desc || '' %></p>
+            <div class="sptag"><i class="fas fa-bolt me-1"></i><%= t((typeof info !== 'undefined' && info.menu_special_tag) ? tr(info, 'menu_special_tag') : 'Dish of the Day') %></div>
+            <h2 class="sptitle"><%= tr(dishOfTheDay, 'name') %></h2>
+            <p class="spdesc"><%= tr(dishOfTheDay, 'description') || tr(dishOfTheDay, 'short_desc') || '' %></p>
             <div class="cdwrap">
-               <div class="cditem"><span class="cdnum" id="cdH">08</span><span class="cdlbl">Hours</span></div>
-               <div class="cditem"><span class="cdnum" id="cdM">45</span><span class="cdlbl">Minutes</span></div>
-               <div class="cditem"><span class="cdnum" id="cdS">30</span><span class="cdlbl">Seconds</span></div>
+               <div class="cditem"><span class="cdnum" id="cdH">08</span><span class="cdlbl"><%- t("Hours") %></span></div>
+               <div class="cditem"><span class="cdnum" id="cdM">45</span><span class="cdlbl"><%- t("Minutes") %></span></div>
+               <div class="cditem"><span class="cdnum" id="cdS">30</span><span class="cdlbl"><%- t("Seconds") %></span></div>
             </div>
-            <a href="/reservation" class="btn-red"><i class="fas fa-utensils"></i>Book a Table</a>
+            <a href="/reservation" class="btn-red"><i class="fas fa-utensils"></i><%- t("Book a Table") %></a>
          </div>
          <div class="col-lg-6" data-aos="fade-left">
             <div class="spimgw">
@@ -111,7 +111,7 @@
                   <% } %>
                   <span class="np">$<%= Number(dishOfTheDay.price).toFixed(2) %></span>
                </div>
-               <img src="<%= dishOfTheDay.image %>" alt="<%= dishOfTheDay.name %>"/>
+               <img src="<%= dishOfTheDay.image %>" alt="<%= tr(dishOfTheDay, 'name') %>"/>
             </div>
          </div>
       </div>

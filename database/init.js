@@ -1,4 +1,5 @@
 const db = require('./db');
+const argon2 = require('argon2');
 
 console.log('Inicjalizacja bazy danych SQLite...');
 
@@ -30,6 +31,9 @@ db.exec(`
         name TEXT NOT NULL,
         description TEXT,
         short_desc TEXT,
+        name_en TEXT,
+        description_en TEXT,
+        short_desc_en TEXT,
         price REAL NOT NULL,
         old_price REAL,
         image TEXT NOT NULL,
@@ -155,6 +159,9 @@ db.exec(`
         sort_order INTEGER DEFAULT 0
     );
 `);
+// Kolumny z wersja angielska
+db.addEnColumns();
+
 
 console.log('Tabele zostaly utworzone pomyslnie.');
 
@@ -190,62 +197,69 @@ if (menuCount === 0) {
     const insertDish = db.prepare(`
         INSERT INTO menu_items (
             category_id, name, description, short_desc, price, old_price,
-            image, badge, badge_type, rating, reviews_count, calories, prep_time, tags, is_dish_of_the_day
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            image, badge, badge_type, rating, reviews_count, calories, prep_time, tags, is_dish_of_the_day,
+            name_en, description_en, short_desc_en
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     insertDish.run(
         getCatId('burgers'),
-        'Classic Smash Burger',
-        'Double smashed patty, cheddar cheese, caramelized onions, house pickles and our legendary special sauce. Made fresh to order on a toasted brioche bun.',
-        'Double smashed patty, cheddar, caramelized onions, pickles & special sauce',
+        'Klasyczny Smash Burger',
+        'Podwójny rozgnieciony kotlet, ser cheddar, karmelizowana cebula, domowe pikle i nasz legendarny sos. Przygotowywany na zamówienie w opiekanej bułce brioche.',
+        'Podwójny kotlet, cheddar, karmelizowana cebula, pikle i sos specjalny',
         14.99, 18.99,
-        '/img/menu/1.jpg', 'Hot', 'hot', 4.9, 128, 620, 12, 'Spicy,Bestseller,Beef', 1
+        '/img/menu/1.jpg', 'Hot', 'hot', 4.9, 128, 620, 12, 'Spicy,Bestseller,Beef', 1,
+        'Classic Smash Burger', 'Double smashed patty, cheddar cheese, caramelized onions, house pickles and our legendary special sauce. Made fresh to order on a toasted brioche bun.', 'Double smashed patty, cheddar, caramelized onions, pickles & special sauce'
     );
 
     insertDish.run(
         getCatId('pizza'),
         'Margherita Royale',
-        'San Marzano tomatoes, fresh buffalo mozzarella, fragrant basil leaves, drizzled with Italian truffle oil on a hand-stretched sourdough base.',
-        'San Marzano tomatoes, buffalo mozzarella, basil & truffle oil on sourdough',
+        'Pomidory San Marzano, świeża mozzarella z mleka bawolego, aromatyczna bazylia i włoska oliwa truflowa na ręcznie formowanym cieście na zakwasie.',
+        'Pomidory San Marzano, mozzarella bawola, bazylia i oliwa truflowa na zakwasie',
         19.99, 24.99,
-        '/img/menu/2.jpg', 'New', 'new', 4.8, 95, 480, 18, 'Vegetarian,New,Italian', 0
+        '/img/menu/2.jpg', 'New', 'new', 4.8, 95, 480, 18, 'Vegetarian,New,Italian', 0,
+        'Margherita Royale', 'San Marzano tomatoes, fresh buffalo mozzarella, fragrant basil leaves, drizzled with Italian truffle oil on a hand-stretched sourdough base.', 'San Marzano tomatoes, buffalo mozzarella, basil & truffle oil on sourdough'
     );
 
     insertDish.run(
         getCatId('chicken'),
-        'Nashville Hot Chicken',
-        'Extra-crispy fried chicken tossed in our signature fiery Nashville spice blend, served with honey drizzle and house pickles on a toasted brioche bun.',
-        'Crispy fried chicken in fiery Nashville spice blend with honey drizzle',
+        'Ostry kurczak Nashville',
+        'Wyjątkowo chrupiący smażony kurczak w naszej ognistej mieszance przypraw Nashville, podany z miodem i domowymi piklami w opiekanej bułce brioche.',
+        'Chrupiący kurczak w ognistych przyprawach Nashville z miodem',
         12.99, 16.99,
-        '/img/menu/3.jpg', 'Best Seller', '', 5.0, 210, 710, 15, 'Spicy,Bestseller,Crispy', 0
+        '/img/menu/3.jpg', 'Best Seller', '', 5.0, 210, 710, 15, 'Spicy,Bestseller,Crispy', 0,
+        'Nashville Hot Chicken', 'Extra-crispy fried chicken tossed in our signature fiery Nashville spice blend, served with honey drizzle and house pickles on a toasted brioche bun.', 'Crispy fried chicken in fiery Nashville spice blend with honey drizzle'
     );
 
     insertDish.run(
         getCatId('wraps'),
-        'Loaded Fajita Wrap',
-        'Grilled chicken strips, sautéed bell peppers and onions, sour cream, fresh guacamole and salsa wrapped in a warm flour tortilla with melted cheddar.',
-        'Grilled chicken, peppers, sour cream & guacamole in a warm tortilla',
+        'Wrap fajita',
+        'Grillowane paski kurczaka, smażona papryka i cebula, kwaśna śmietana, świeże guacamole i salsa w ciepłej tortilli pszennej z roztopionym cheddarem.',
+        'Grillowany kurczak, papryka, kwaśna śmietana i guacamole w ciepłej tortilli',
         10.99, null,
-        '/img/menu/4.jpg', null, null, 4.5, 74, 520, 10, 'Grilled,Fresh,Mexican', 0
+        '/img/menu/4.jpg', null, null, 4.5, 74, 520, 10, 'Grilled,Fresh,Mexican', 0,
+        'Loaded Fajita Wrap', 'Grilled chicken strips, sautéed bell peppers and onions, sour cream, fresh guacamole and salsa wrapped in a warm flour tortilla with melted cheddar.', 'Grilled chicken, peppers, sour cream & guacamole in a warm tortilla'
     );
 
     insertDish.run(
         getCatId('desserts'),
-        'Nutella Lava Cake',
-        'Warm molten chocolate cake with a gooey Nutella center, served alongside Madagascar vanilla bean ice cream with salted caramel drizzle and fresh berries.',
-        'Molten chocolate cake with Nutella center, vanilla ice cream & caramel',
+        'Lava cake z Nutellą',
+        'Ciepłe ciastko czekoladowe z płynnym środkiem z Nutelli, podane z lodami waniliowymi z Madagaskaru, solonym karmelem i świeżymi owocami.',
+        'Ciepłe ciastko czekoladowe z Nutellą, lody waniliowe i karmel',
         8.99, 11.99,
-        '/img/menu/5.jpg', 'New', 'new', 4.9, 56, 390, 8, 'Sweet,New,Chocolate', 0
+        '/img/menu/5.jpg', 'New', 'new', 4.9, 56, 390, 8, 'Sweet,New,Chocolate', 0,
+        'Nutella Lava Cake', 'Warm molten chocolate cake with a gooey Nutella center, served alongside Madagascar vanilla bean ice cream with salted caramel drizzle and fresh berries.', 'Molten chocolate cake with Nutella center, vanilla ice cream & caramel'
     );
 
     insertDish.run(
         getCatId('pasta'),
-        'Truffle Mushroom Pasta',
-        'Al dente tagliatelle tossed with mixed wild mushrooms, freshly shaved black truffle, aged parmesan, fresh thyme and a touch of cream in garlic butter.',
-        'Al dente tagliatelle, wild mushrooms, black truffle, parmesan & thyme',
+        'Makaron z grzybami i truflą',
+        'Tagliatelle al dente z mieszanką leśnych grzybów, świeżo startą czarną truflą, dojrzewającym parmezanem, tymiankiem i odrobiną śmietany na maśle czosnkowym.',
+        'Tagliatelle al dente, leśne grzyby, czarna trufla, parmezan i tymianek',
         16.99, null,
-        '/img/menu/6.jpg', "Chef's Pick", 'hot', 4.9, 88, 560, 20, "Vegetarian,Chef's Pick,Italian", 0
+        '/img/menu/6.jpg', "Chef's Pick", 'hot', 4.9, 88, 560, 20, "Vegetarian,Chef's Pick,Italian", 0,
+        'Truffle Mushroom Pasta', 'Al dente tagliatelle tossed with mixed wild mushrooms, freshly shaved black truffle, aged parmesan, fresh thyme and a touch of cream in garlic butter.', 'Al dente tagliatelle, wild mushrooms, black truffle, parmesan & thyme'
     );
 
     console.log('-> Dodano przykładowe dania');
@@ -427,4 +441,37 @@ if (galleryCount === 0) {
     console.log('-> Dodano galerie podstrony About');
 }
 
-console.log('Inicjalizacja bazy zakonczona pomyslnie!');
+// Przyklady: angielski do *_en, polski ze slownika
+const pl = require('../locales/pl.json');
+for (const [table, fields] of Object.entries(db.EN_COLUMNS)) {
+    if (table === 'menu_items') continue; // dania maja polskie dane od razu
+    const key = table === 'site_pages' ? 'slug' : 'id';
+    db.prepare(`SELECT * FROM ${table}`).all().forEach(row => {
+        fields.forEach(f => {
+            if (row[f + '_en'] == null && pl[row[f]] !== undefined) {
+                db.prepare(`UPDATE ${table} SET ${f}_en = ?, ${f} = ? WHERE ${key} = ?`).run(row[f], pl[row[f]], row[key]);
+            }
+        });
+    });
+}
+// To samo dla tekstow w restaurant_info
+const INFO_TEXT_KEYS = ['about_history_label', 'about_history_title', 'about_history_desc', 'about_gallery_label',
+    'about_gallery_title', 'menu_special_tag', 'chefs_careers_title', 'chefs_careers_desc', 'chefs_careers_btn'];
+INFO_TEXT_KEYS.forEach(k => {
+    const row = db.prepare('SELECT value FROM restaurant_info WHERE key = ?').get(k);
+    const hasEn = db.prepare('SELECT 1 FROM restaurant_info WHERE key = ?').get(k + '_en');
+    if (row && !hasEn && pl[row.value] !== undefined) {
+        insertInfoIgnore.run(k + '_en', row.value);
+        db.prepare('UPDATE restaurant_info SET value = ? WHERE key = ?').run(pl[row.value], k);
+    }
+});
+
+// Hasla zapisane jawnie zamieniane na hash Argon2id
+(async () => {
+    const plain = db.prepare("SELECT id, password FROM users WHERE password NOT LIKE '$argon2%'").all();
+    for (const u of plain) {
+        const hash = await argon2.hash(u.password, { type: argon2.argon2id });
+        db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hash, u.id);
+    }
+    console.log('Inicjalizacja bazy zakonczona pomyslnie!');
+})();

@@ -65,14 +65,17 @@
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Nazwa zakładki w menu</label>
                       <input type="text" name="nav_label" class="form-control" value="<%= page.nav_label %>" required />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="nav_label_en" class="form-control form-control-sm mt-1" value="<%= page.nav_label_en || '' %>" />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Tytuł banera</label>
                       <input type="text" name="banner_title" class="form-control" value="<%= page.banner_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_title_en" class="form-control form-control-sm mt-1" value="<%= page.banner_title_en || '' %>" />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Podtytuł banera</label>
                       <input type="text" name="banner_subtitle" class="form-control" value="<%= page.banner_subtitle || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_subtitle_en" class="form-control form-control-sm mt-1" value="<%= page.banner_subtitle_en || '' %>" />
                     </div>
                   </div>
                 </div>
@@ -101,14 +104,17 @@
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Podtytuł (np. Our Story)</label>
                       <input type="text" name="section_label" class="form-control" value="<%= page.section_label || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_label_en" class="form-control form-control-sm mt-1" value="<%= page.section_label_en || '' %>" />
                     </div>
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tytuł sekcji</label>
                       <input type="text" name="section_title" class="form-control" value="<%= page.section_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_title_en" class="form-control form-control-sm mt-1" value="<%= page.section_title_en || '' %>" />
                     </div>
                     <div class="col-12">
                       <label class="form-label fw-semibold">Opis wprowadzający</label>
                       <textarea name="section_description" class="form-control" rows="3"><%= page.section_description || '' %></textarea>
+                      <textarea placeholder="Wersja angielska (EN)" name="section_description_en" class="form-control form-control-sm mt-1" rows="3"><%= page.section_description_en || '' %></textarea>
                     </div>
                   </div>
 
@@ -120,6 +126,7 @@
                         <div class="col-md-8">
                           <label class="form-label fw-semibold">Tytuł wyróżnika #<%= idx + 1 %></label>
                           <input type="text" name="title[]" class="form-control" value="<%= feat.title %>" required>
+                          <input placeholder="Wersja angielska (EN)" type="text" name="title_en[]" class="form-control form-control-sm mt-1" value="<%= feat.title_en || '' %>">
                         </div>
                         <div class="col-md-4">
                           <label class="form-label fw-semibold">Kolor tła ikony</label>
@@ -132,6 +139,7 @@
                         <div class="col-12">
                           <label class="form-label fw-semibold">Opis</label>
                           <textarea name="description[]" class="form-control" rows="2" required><%= feat.description %></textarea>
+                          <textarea placeholder="Wersja angielska (EN)" name="description_en[]" class="form-control form-control-sm mt-1" rows="2"><%= feat.description_en || '' %></textarea>
                         </div>
                         <div class="col-12">
                           <label class="form-label fw-semibold d-block">Wybierz ikonę:</label>
@@ -175,14 +183,17 @@
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Podtytuł (np. Our Journey)</label>
                       <input type="text" name="about_history_label" class="form-control" value="<%= info.about_history_label || 'Our Journey' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="about_history_label_en" class="form-control form-control-sm mt-1" value="<%= info.about_history_label_en || '' %>" />
                     </div>
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tytuł sekcji</label>
                       <input type="text" name="about_history_title" class="form-control" value="<%= info.about_history_title || 'A History of Restaurant' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="about_history_title_en" class="form-control form-control-sm mt-1" value="<%= info.about_history_title_en || '' %>" />
                     </div>
                     <div class="col-12">
                       <label class="form-label fw-semibold">Opis sekcji</label>
                       <textarea name="about_history_desc" class="form-control" rows="2"><%= info.about_history_desc || '' %></textarea>
+                      <textarea placeholder="Wersja angielska (EN)" name="about_history_desc_en" class="form-control form-control-sm mt-1" rows="2"><%= info.about_history_desc_en || '' %></textarea>
                     </div>
                     <div class="col-12 d-flex justify-content-end">
                       <button type="submit" class="btn btn-danger px-4">
@@ -203,10 +214,12 @@
                       <div class="col-md-4">
                         <label class="form-label small fw-semibold">Tytuł</label>
                         <input type="text" name="title" class="form-control" value="<%= item.title %>" required>
+                        <input placeholder="Wersja angielska (EN)" type="text" name="title_en" class="form-control form-control-sm mt-1" value="<%= item.title_en || '' %>">
                       </div>
                       <div class="col-md-6">
                         <label class="form-label small fw-semibold">Opis</label>
                         <input type="text" name="description" class="form-control" value="<%= item.description %>" required>
+                        <input placeholder="Wersja angielska (EN)" type="text" name="description_en" class="form-control form-control-sm mt-1" value="<%= item.description_en || '' %>">
                       </div>
                       <div class="col-12 d-flex justify-content-end gap-2 mt-2">
                         <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-save me-1"></i>Zapisz</button>
@@ -228,10 +241,12 @@
                     <div class="col-md-4">
                       <label class="form-label small fw-semibold">Tytuł</label>
                       <input type="text" name="title" class="form-control" placeholder="Nowy etap rozwoju" required>
+                      <input placeholder="Wersja angielska (EN)" type="text" name="title_en" class="form-control form-control-sm mt-1" >
                     </div>
                     <div class="col-md-6">
                       <label class="form-label small fw-semibold">Opis</label>
                       <input type="text" name="description" class="form-control" placeholder="Krótki opis wydarzenia..." required>
+                      <input placeholder="Wersja angielska (EN)" type="text" name="description_en" class="form-control form-control-sm mt-1" >
                     </div>
                     <div class="col-12 d-flex justify-content-end mt-2">
                       <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-plus-lg me-1"></i>Dodaj wpis</button>
@@ -258,10 +273,12 @@
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Podtytuł Galerii (np. Food Showcase)</label>
                       <input type="text" name="about_gallery_label" class="form-control" value="<%= info.about_gallery_label || 'Food Showcase' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="about_gallery_label_en" class="form-control form-control-sm mt-1" value="<%= info.about_gallery_label_en || '' %>" />
                     </div>
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tytuł Galerii</label>
                       <input type="text" name="about_gallery_title" class="form-control" value="<%= info.about_gallery_title || "Let's See Our Fast Food" %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="about_gallery_title_en" class="form-control form-control-sm mt-1" value="<%= info.about_gallery_title_en || '' %>" />
                     </div>
                     <div class="col-12 d-flex justify-content-end">
                       <button type="submit" class="btn btn-danger px-4">
@@ -278,10 +295,12 @@
                       <div class="col-md-4">
                         <label class="form-label small fw-semibold">Tytuł zdjęcia</label>
                         <input type="text" name="title" class="form-control" value="<%= gal.title %>" required>
+                        <input placeholder="Wersja angielska (EN)" type="text" name="title_en" class="form-control form-control-sm mt-1" value="<%= gal.title_en || '' %>">
                       </div>
                       <div class="col-md-8">
                         <label class="form-label small fw-semibold">Opis zdjęcia</label>
                         <input type="text" name="description" class="form-control" value="<%= gal.description %>" required>
+                        <input placeholder="Wersja angielska (EN)" type="text" name="description_en" class="form-control form-control-sm mt-1" value="<%= gal.description_en || '' %>">
                       </div>
                       <div class="col-12">
                         <label class="form-label small fw-semibold d-block">Wybrane zdjęcie:</label>
@@ -312,10 +331,12 @@
                     <div class="col-md-4">
                       <label class="form-label small fw-semibold">Tytuł zdjęcia</label>
                       <input type="text" name="title" class="form-control" placeholder="Signature Dish" required>
+                      <input placeholder="Wersja angielska (EN)" type="text" name="title_en" class="form-control form-control-sm mt-1" >
                     </div>
                     <div class="col-md-8">
                       <label class="form-label small fw-semibold">Opis zdjęcia</label>
                       <input type="text" name="description" class="form-control" placeholder="Opis widoczny po kliknięciu..." required>
+                      <input placeholder="Wersja angielska (EN)" type="text" name="description_en" class="form-control form-control-sm mt-1" >
                     </div>
                     <div class="col-12">
                       <label class="form-label small fw-semibold d-block">Wybierz zdjęcie:</label>
@@ -352,14 +373,17 @@
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Nazwa zakładki w menu</label>
                       <input type="text" name="nav_label" class="form-control" value="<%= page.nav_label %>" required />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="nav_label_en" class="form-control form-control-sm mt-1" value="<%= page.nav_label_en || '' %>" />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Tytuł banera</label>
                       <input type="text" name="banner_title" class="form-control" value="<%= page.banner_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_title_en" class="form-control form-control-sm mt-1" value="<%= page.banner_title_en || '' %>" />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Podtytuł banera</label>
                       <input type="text" name="banner_subtitle" class="form-control" value="<%= page.banner_subtitle || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_subtitle_en" class="form-control form-control-sm mt-1" value="<%= page.banner_subtitle_en || '' %>" />
                     </div>
                   </div>
                 </div>
@@ -388,10 +412,12 @@
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Podtytuł sekcji (np. What's Cooking)</label>
                       <input type="text" name="section_label" class="form-control" value="<%= page.section_label || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_label_en" class="form-control form-control-sm mt-1" value="<%= page.section_label_en || '' %>" />
                     </div>
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tytuł sekcji (np. Our Delicious Menu)</label>
                       <input type="text" name="section_title" class="form-control" value="<%= page.section_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_title_en" class="form-control form-control-sm mt-1" value="<%= page.section_title_en || '' %>" />
                     </div>
                   </div>
                 </div>
@@ -420,6 +446,7 @@
                     <div class="col-md-12">
                       <label class="form-label fw-semibold">Etykieta nad tytułem (Tag)</label>
                       <input type="text" name="menu_special_tag" class="form-control" value="<%= info.menu_special_tag || 'Limited Time Offer' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="menu_special_tag_en" class="form-control form-control-sm mt-1" value="<%= info.menu_special_tag_en || '' %>" />
                     </div>
 
                     <div class="col-12">
@@ -472,14 +499,17 @@
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Nazwa zakładki w menu</label>
                       <input type="text" name="nav_label" class="form-control" value="<%= page.nav_label %>" required />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="nav_label_en" class="form-control form-control-sm mt-1" value="<%= page.nav_label_en || '' %>" />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Tytuł banera</label>
                       <input type="text" name="banner_title" class="form-control" value="<%= page.banner_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_title_en" class="form-control form-control-sm mt-1" value="<%= page.banner_title_en || '' %>" />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Podtytuł banera</label>
                       <input type="text" name="banner_subtitle" class="form-control" value="<%= page.banner_subtitle || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_subtitle_en" class="form-control form-control-sm mt-1" value="<%= page.banner_subtitle_en || '' %>" />
                     </div>
                   </div>
                 </div>
@@ -508,10 +538,12 @@
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Podtytuł sekcji (np. The Culinary Team)</label>
                       <input type="text" name="section_label" class="form-control" value="<%= page.section_label || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_label_en" class="form-control form-control-sm mt-1" value="<%= page.section_label_en || '' %>" />
                     </div>
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tytuł sekcji (np. Meet Our Expert Chefs)</label>
                       <input type="text" name="section_title" class="form-control" value="<%= page.section_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_title_en" class="form-control form-control-sm mt-1" value="<%= page.section_title_en || '' %>" />
                     </div>
                   </div>
 
@@ -563,14 +595,17 @@
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Nagłówek sekcji</label>
                       <input type="text" name="chefs_careers_title" class="form-control" value="<%= info.chefs_careers_title || 'Passionate About Cooking?' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="chefs_careers_title_en" class="form-control form-control-sm mt-1" value="<%= info.chefs_careers_title_en || '' %>" />
                     </div>
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tekst przycisku</label>
                       <input type="text" name="chefs_careers_btn" class="form-control" value="<%= info.chefs_careers_btn || 'Contact Careers' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="chefs_careers_btn_en" class="form-control form-control-sm mt-1" value="<%= info.chefs_careers_btn_en || '' %>" />
                     </div>
                     <div class="col-12">
                       <label class="form-label fw-semibold">Opis zachęcający</label>
                       <textarea name="chefs_careers_desc" class="form-control" rows="2"><%= info.chefs_careers_desc || '' %></textarea>
+                      <textarea placeholder="Wersja angielska (EN)" name="chefs_careers_desc_en" class="form-control form-control-sm mt-1" rows="2"><%= info.chefs_careers_desc_en || '' %></textarea>
                     </div>
                   </div>
                 </div>
@@ -613,31 +648,37 @@
                     <div class="col-md-12">
                       <label class="form-label fw-semibold">Nazwa zakładki w menu górnym</label>
                       <input type="text" name="nav_label" class="form-control" value="<%= page.nav_label %>" required />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="nav_label_en" class="form-control form-control-sm mt-1" value="<%= page.nav_label_en || '' %>" />
                     </div>
 
                     <div class="col-md-6">
                       <label class="form-label fw-semibold"><%= page.slug === 'home' ? 'Nagłówek główny (Hero Title)' : 'Tytuł strony (baner)' %></label>
                       <input type="text" name="banner_title" class="form-control" value="<%= page.banner_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_title_en" class="form-control form-control-sm mt-1" value="<%= page.banner_title_en || '' %>" />
                     </div>
 
                     <div class="col-md-6">
                       <label class="form-label fw-semibold"><%= page.slug === 'home' ? 'Odznaka (Hero Badge)' : 'Podtytuł strony (baner)' %></label>
                       <input type="text" name="banner_subtitle" class="form-control" value="<%= page.banner_subtitle || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="banner_subtitle_en" class="form-control form-control-sm mt-1" value="<%= page.banner_subtitle_en || '' %>" />
                     </div>
 
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Podtytuł sekcji głównej</label>
                       <input type="text" name="section_label" class="form-control" value="<%= page.section_label || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_label_en" class="form-control form-control-sm mt-1" value="<%= page.section_label_en || '' %>" />
                     </div>
 
                     <div class="col-md-6">
                       <label class="form-label fw-semibold">Tytuł sekcji głównej</label>
                       <input type="text" name="section_title" class="form-control" value="<%= page.section_title || '' %>" />
+                      <input placeholder="Wersja angielska (EN)" type="text" name="section_title_en" class="form-control form-control-sm mt-1" value="<%= page.section_title_en || '' %>" />
                     </div>
 
                     <div class="col-12">
                       <label class="form-label fw-semibold">Opis / tekst wprowadzający</label>
                       <textarea name="section_description" class="form-control" rows="3"><%= page.section_description || '' %></textarea>
+                      <textarea placeholder="Wersja angielska (EN)" name="section_description_en" class="form-control form-control-sm mt-1" rows="3"><%= page.section_description_en || '' %></textarea>
                     </div>
                   </div>
                 </div>

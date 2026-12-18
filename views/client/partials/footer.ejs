@@ -4,7 +4,7 @@
             <div class="row g-5">
                <div class="col-lg-4">
                   <div class="fnm">Sar<span>ab</span></div>
-                  <p class="fdesc">We bring the world's finest flavors together in a fast, friendly, and affordable experience. Every meal crafted with love.</p>
+                  <p class="fdesc"><%- t("We bring the world's finest flavors together in a fast, friendly, and affordable experience. Every meal crafted with love.") %></p>
                   <div class="fsoc">
                      <a href="#"><i class="fab fa-facebook-f"></i></a>
                      <a href="#"><i class="fab fa-instagram"></i></a>
@@ -14,41 +14,41 @@
                   </div>
                </div>
                <div class="col-sm-6 col-lg-2">
-                  <div class="ftit">Quick Links</div>
+                  <div class="ftit"><%- t("Quick Links") %></div>
                   <ul class="flinks ps-0">
                      <% (typeof navPages !== 'undefined' ? navPages : []).forEach(p => { %>
-                        <li><a href="<%= p.slug === 'home' ? '/' : '/' + p.slug %>"><i class="fas fa-chevron-right"></i><%= p.nav_label %></a></li>
+                        <li><a href="<%= p.slug === 'home' ? '/' : '/' + p.slug %>"><i class="fas fa-chevron-right"></i><%= t(tr(p, 'nav_label')) %></a></li>
                      <% }) %>
                   </ul>
                </div>
                <div class="col-sm-6 col-lg-2">
-                  <div class="ftit">Categories</div>
+                  <div class="ftit"><%- t("Categories") %></div>
                   <ul class="flinks ps-0">
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Burgers</a></li>
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Pizza</a></li>
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Fried Chicken</a></li>
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Wraps &amp; Rolls</a></li>
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Pasta</a></li>
-                     <li><a href="/menu"><i class="fas fa-chevron-right"></i>Desserts</a></li>
+                     <li><a href="/menu"><i class="fas fa-chevron-right"></i><%- t("Burgers") %></a></li>
+                     <li><a href="/menu"><i class="fas fa-chevron-right"></i><%- t("Pizza") %></a></li>
+                     <li><a href="/menu"><i class="fas fa-chevron-right"></i><%- t("Fried Chicken") %></a></li>
+                     <li><a href="/menu"><i class="fas fa-chevron-right"></i><%- t("Wraps &amp; Rolls") %></a></li>
+                     <li><a href="/menu"><i class="fas fa-chevron-right"></i><%- t("Pasta") %></a></li>
+                     <li><a href="/menu"><i class="fas fa-chevron-right"></i><%- t("Desserts") %></a></li>
                   </ul>
                </div>
                <div class="col-lg-4">
-                  <div class="ftit">Get In Touch</div>
+                  <div class="ftit"><%- t("Get In Touch") %></div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-map-marker-alt"></i></div>
-                     <div class="fciinfo"><strong>Address</strong>42 Flavor Street, Manhattan, NY 10001</div>
+                     <div class="fciinfo"><strong><%- t("Address") %></strong><%= info.address %></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-phone-alt"></i></div>
-                     <div class="fciinfo"><strong>Phone</strong>+1 (800) 123-4567</div>
+                     <div class="fciinfo"><strong><%- t("Phone") %></strong><%= info.phone %></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-envelope"></i></div>
-                     <div class="fciinfo"><strong>Email</strong>hello@sarabfood.com</div>
+                     <div class="fciinfo"><strong><%- t("Email") %></strong><%= info.email %></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-clock"></i></div>
-                     <div class="fciinfo"><strong>Hours</strong>Wed - Sun: 09 AM - 11 PM</div>
+                     <div class="fciinfo"><strong><%- t("Hours") %></strong><%# godziny z panelu %><% openingHours.forEach(h => { %><%= t(h.day_range) %>: <%= t(h.hours) %><br><% }) %></div>
                   </div>
                </div>
             </div>
@@ -56,8 +56,8 @@
          <div class="fbot">
             <div class="container">
                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                  <p>&copy; 2026 <span>Sarab Restaurant</span>. All Rights Reserved. System Zarządzania Treścią.</p>
-                  <div><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Cookies</a></div>
+                  <p><%- t("&copy; 2026") %> <span><%- t("Sarab Restaurant") %></span><%- t(". All Rights Reserved. System Zarządzania Treścią.") %></p>
+                  <div><a href="#"><%- t("Privacy Policy") %></a><a href="#"><%- t("Terms") %></a><a href="#"><%- t("Cookies") %></a></div>
                </div>
             </div>
          </div>
