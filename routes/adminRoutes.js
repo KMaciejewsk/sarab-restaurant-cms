@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
 const argon2 = require('argon2');
+const { filled, sendInvalid } = require('../validate');
 
 // Middleware: Sprawdzenie czy uzytkownik jest zalogowany
 function requireAuth(req, res, next) {
@@ -151,6 +152,11 @@ router.post('/menu/new', (req, res) => {
         name_en, short_desc_en, description_en, is_hidden
     } = req.body;
 
+    // Walidacja: nazwa i cena >= 0
+    if (!filled(name) || !filled(price) || !(Number(price) >= 0)) {
+        return sendInvalid(res, 'Dish name and a correct price are required.');
+    }
+
     const isDaily = is_dish_of_the_day === '1' ? 1 : 0;
     // Ukryte danie nie jest widoczne na stronie
     const isActive = is_hidden === '1' ? 0 : 1;
@@ -203,6 +209,11 @@ router.post('/menu/edit/:id', (req, res) => {
         image, tags, calories, prep_time, short_desc, description, is_dish_of_the_day,
         name_en, short_desc_en, description_en, is_hidden
     } = req.body;
+
+    // Walidacja: nazwa i cena >= 0
+    if (!filled(name) || !filled(price) || !(Number(price) >= 0)) {
+        return sendInvalid(res, 'Dish name and a correct price are required.');
+    }
 
     const isDaily = is_dish_of_the_day === '1' ? 1 : 0;
     // Ukryte danie nie jest widoczne na stronie
@@ -360,6 +371,10 @@ router.get('/chefs', requireOwner, (req, res) => {
 
 router.post('/chefs/new', requireOwner, (req, res) => {
     const { name, role, experience, image, bio } = req.body;
+    // Walidacja: wymagane pola kucharza
+    if (!filled(name) || !filled(role) || !filled(experience)) {
+        return sendInvalid(res, 'Name, role and experience are required.');
+    }
     const result = db.prepare('INSERT INTO chefs (name, role, experience, image, bio) VALUES (?, ?, ?, ?, ?)').run(
         name, role, experience, image || '/img/chefs/1.jpg', bio || ''
     );
@@ -370,6 +385,10 @@ router.post('/chefs/new', requireOwner, (req, res) => {
 // Zapis edycji kucharza
 router.post('/chefs/edit/:id', requireOwner, (req, res) => {
     const { name, role, experience, image, bio } = req.body;
+    // Walidacja: wymagane pola kucharza
+    if (!filled(name) || !filled(role) || !filled(experience)) {
+        return sendInvalid(res, 'Name, role and experience are required.');
+    }
     db.prepare('UPDATE chefs SET name = ?, role = ?, experience = ?, image = ?, bio = ? WHERE id = ?').run(
         name, role, experience, image || '/img/chefs/1.jpg', bio || '', req.params.id
     );
@@ -407,6 +426,10 @@ router.get('/users', requireOwner, (req, res) => {
 
 router.post('/users/new', requireOwner, async (req, res) => {
     const { username, password, full_name, role } = req.body;
+    // Walidacja: wszystkie pola i znana rola
+    if (!filled(username) || !filled(password) || !filled(full_name) || !['owner', 'employee'].includes(role)) {
+        return res.redirect('/admin/users?error=' + encodeURIComponent('Uzupełnij wszystkie pola i wybierz rolę.'));
+    }
     // Zapis hasla jako hash Argon2id
     const hash = await argon2.hash(password || '', { type: argon2.argon2id });
     try {

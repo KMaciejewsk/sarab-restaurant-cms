@@ -265,5 +265,12 @@
   "⭐⭐ (2/5) - Poor": "⭐⭐ (2/5) - Słabo",
   "⭐⭐⭐ (3/5) - Average": "⭐⭐⭐ (3/5) - Przeciętnie",
   "⭐⭐⭐⭐ (4/5) - Very Good": "⭐⭐⭐⭐ (4/5) - Bardzo dobrze",
-  "⭐⭐⭐⭐⭐ (5/5) - Excellent": "⭐⭐⭐⭐⭐ (5/5) - Doskonale"
+  "⭐⭐⭐⭐⭐ (5/5) - Excellent": "⭐⭐⭐⭐⭐ (5/5) - Doskonale",
+  "Invalid form data": "Niepoprawne dane formularza",
+  "Go back": "Wróć",
+  "Please fill in all required fields. The date cannot be in the past and the number of guests must be 1-20.": "Uzupełnij wszystkie wymagane pola. Data nie może być z przeszłości, a liczba gości musi wynosić 1-20.",
+  "Please enter your name, a review and a rating from 1 to 5.": "Podaj imię, treść opinii i ocenę od 1 do 5.",
+  "Please enter your name, a valid e-mail and a message.": "Podaj imię, poprawny e-mail i treść wiadomości.",
+  "Dish name and a correct price are required.": "Nazwa dania i poprawna cena są wymagane.",
+  "Name, role and experience are required.": "Imię i nazwisko, rola i doświadczenie są wymagane."
 }
