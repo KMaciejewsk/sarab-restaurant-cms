@@ -298,14 +298,14 @@ if (mpAddCart) {
 }
 
 var resBtn = document.getElementById('resBtn');
-if (resBtn) {
-    resBtn.addEventListener('click', function() {
-        var btn = this;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
-        btn.disabled = true;
+var resForm = resBtn ? resBtn.closest('form') : null;
+if (resForm) {
+    resForm.addEventListener('submit', function() {
+        resBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+        resBtn.disabled = true;
         setTimeout(function() {
-            btn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Reservation';
-            btn.disabled = false;
+            resBtn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Reservation';
+            resBtn.disabled = false;
             var ok = document.getElementById('resOk');
             if (ok) {
                 ok.style.display = 'block';
@@ -319,14 +319,14 @@ if (resBtn) {
 }
 
 var ctcBtn = document.getElementById('ctcBtn');
-if (ctcBtn) {
-    ctcBtn.addEventListener('click', function() {
-        var btn = this;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-        btn.disabled = true;
+var ctcForm = ctcBtn ? ctcBtn.closest('form') : null;
+if (ctcForm) {
+    ctcForm.addEventListener('submit', function() {
+        ctcBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        ctcBtn.disabled = true;
         setTimeout(function() {
-            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-            btn.disabled = false;
+            ctcBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+            ctcBtn.disabled = false;
             var ok = document.getElementById('ctcOk');
             if (ok) {
                 ok.style.display = 'block';
